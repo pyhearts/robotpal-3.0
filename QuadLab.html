@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QuadLab · 4족 로봇 시뮬레이터</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 "Segoe UI","Malgun Gothic",sans-serif;color:#192434;letter-spacing:-.025em;background:white;--blue:#2b5dea;--line:#e2e6ed;--sub:#687586}button,select,input,textarea{font:inherit;color:inherit;accent-color:var(--blue)}button,select,input[type=number]{background:#fff;border:1px solid #dbe0e8;border-radius:9px;min-height:37px;padding:0 12px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}button:hover{background:#f0f4fc;border-color:#c5d0e3}button:active{transform:translateY(1px)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #4378f6;outline-offset:2px}button:disabled{opacity:.42;cursor:default}svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex:none}
+h2,h3,p{margin:0}h2{font-size:19px}h3{font-size:15px}p,small,.sub{font-size:13px;color:var(--sub);line-height:1.65}b{font-weight:650}.mono,output{font:600 14px Consolas,monospace;letter-spacing:0}output{color:var(--blue)}
+.row,header,nav,.group,.spread,.field{display:flex;align-items:center;gap:9px}.spread,.field{justify-content:space-between}.grow{flex:1}.icon{padding:0;width:37px}.bare,nav button{border:0;background:transparent}.primary,.primary:hover{background:var(--blue);border-color:var(--blue);color:white}.dark,.dark:hover{background:#192334;color:white;border-color:#192334}.danger,.danger:hover{background:#cb3147;color:white;border-color:#cb3147}.wide{width:100%}
+header{height:68px;padding:0 25px;border-bottom:1px solid var(--line);gap:12px}#logo{font-size:23px;letter-spacing:-1px;font-weight:750;gap:9px}#logo svg{width:34px;height:34px;stroke:none}header .subtitle{border-left:1px solid #d9dfe6;padding-left:16px;color:#5e6b7e;font-weight:600;margin-left:4px}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(348px,27vw,420px);height:calc(100dvh - 68px);min-height:510px}
+#view{background:radial-gradient(ellipse at 50% 38%,#fcfdff 0,#f4f6fa 63%,#e9eef5);position:relative;overflow:hidden;isolation:isolate}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+.float{position:absolute;display:flex;align-items:center;gap:8px}.top{top:22px;left:23px;right:23px;justify-content:space-between;pointer-events:none}.top>*{pointer-events:auto}.glass{background:#ffffffed;border:1px solid #dce2eb;box-shadow:0 3px 8px #25385309,0 1px 2px #25385304;border-radius:11px;padding:4px}.glass button{border:0;background:transparent;min-height:32px;border-radius:7px;padding:0 13px;color:#5c687a}.glass .icon{padding:0;width:34px}.glass button:hover{background:#f0f4fb}.group{gap:2px}.glass .sel,.sel,.glass .sel:hover{background:#e9efff;color:var(--blue);border-color:#9ab4ff}.playbar{bottom:28px;left:50%;transform:translateX(-50%);width:min(470px,75%);padding:9px 13px;gap:10px;border-radius:16px;box-shadow:0 5px 18px #243e6810,0 1px 3px #243e680d}.glass #play{background:var(--blue);color:white;width:40px;height:40px;border-radius:50%;flex:none;padding:0}.playbar select{border:none;background:transparent;padding:0 3px;font:600 14px Consolas,monospace}.playbar input{min-width:40px;flex:1}.playbar .mono{font-size:13px}.divider{width:1px;height:22px;background:var(--line)}#axis{left:24px;bottom:27px;pointer-events:none}#axis svg{width:80px;height:80px;stroke:none;font:bold 11px Arial}.tools{right:22px;bottom:27px;flex-direction:column;gap:3px}.tools b{font-size:12px;color:#566377}
+aside{border-left:1px solid var(--line);overflow:auto;scrollbar-width:thin}nav{background:white;position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line);padding:0 20px;gap:10px}nav button{height:57px;flex:1;color:#647184;border-radius:0;padding:0 5px;border-bottom:3px solid transparent}nav .active{color:var(--blue);border-color:var(--blue)}
+section{padding:22px 24px;border-bottom:1px solid var(--line);display:grid;gap:16px}
+section:last-child{border:0}.choices{background:#f1f4f8;display:flex;border-radius:9px;padding:4px}.choices button{flex:1;background:none;border:0;min-height:33px;color:#637187;padding:0 5px}.choices .sel{background:white;color:#1b2f54;box-shadow:0 1px 4px #1b2c4924;border-radius:7px}
+.dirs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.dirs button{flex-direction:column;padding:10px 0 8px;font-size:13px;gap:5px}.dirs svg{width:21px;height:21px}.range{display:grid;gap:6px}.range output{background:#f0f5ff;padding:3px 8px;border-radius:5px}.range b{font-weight:550}
+input[type=range]{--fill:50%;cursor:pointer;appearance:none;height:16px;border:0;margin:0;background:linear-gradient(to right,var(--blue) var(--fill),#e4e9f1 var(--fill)) center/100% 5px no-repeat;min-width:0}input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:100%;background:white;border:2.5px solid var(--blue);box-shadow:0 1px 4px #22366433}
+.legtag{font:700 13px Consolas,monospace;letter-spacing:0;color:#365078;background:#edf2fa;border-radius:5px;padding:3px 6px}.live{border-collapse:collapse;width:100%;text-align:right}.live th{font-size:12px;font-weight:500;color:var(--sub);padding-bottom:7px}.live td{padding:8px 0;border-top:1px solid #edf0f4;font-size:13px}.live :is(th,td):first-child{text-align:left}.live td:nth-child(2),.live td:nth-child(3){font:14px Consolas,monospace}.status{display:inline-flex;align-items:center;gap:6px;color:#178366;font-size:13px;font-weight:600}.status:before{content:'';background:#16b68d;width:7px;height:7px;border-radius:50%}.status.air{color:var(--blue)}.air:before{background:var(--blue)}
+.field input[type=number]{width:84px;padding:0 7px;text-align:center;cursor:text}
+dialog{border:1px solid var(--line);border-radius:18px;padding:24px;width:min(680px,94vw);color:inherit;box-shadow:0 18px 70px #15243826;max-height:90dvh}dialog::backdrop{background:#1421375c}dialog section{padding:17px 0;gap:10px}dialog p{font-size:14px}dialog a{color:var(--blue)}.warning{background:#fff6e8;color:#885421;padding:12px;border-radius:10px}#toast{position:absolute;bottom:110px;width:max-content;max-width:90%;left:50%;transform:translateX(-50%);background:#172338;color:white;padding:10px 16px;border-radius:10px;z-index:5}
+#editor{display:flex;flex-direction:column;gap:12px;padding:18px;height:100%;min-height:520px}#editor textarea{font:14px/1.6 Consolas,monospace;color:#e3ebfa;background:#152035;border:0;border-radius:10px;resize:vertical;padding:16px;min-height:190px;flex:1;tab-size:2;white-space:pre;overflow:auto}#log{white-space:pre-wrap;max-height:92px;overflow:auto;color:#365378;font:13px/1.5 Consolas,monospace;overflow-wrap:anywhere}.codeMode{grid-template-columns:minmax(0,1fr) clamp(416px,40vw,680px)}[hidden]{display:none!important}.wrap{flex-wrap:wrap}.chans{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}.config{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;align-items:center;gap:6px}.config select,.config input{width:100%;padding:3px;min-width:0;min-height:30px;text-align:center}.config label{text-align:center}.config input[type=checkbox]{width:17px;min-height:15px}#usbState{font-size:13px;color:#2d599b}summary{cursor:pointer;font-weight:600}
+@media(max-height:820px){section{padding:16px 21px;gap:12px}.live td{padding:6px 0}nav button{height:50px}}
+@media(max-width:920px){header .subtitle{display:none}.top{left:12px;right:12px;top:12px}.top button{padding:0 8px}.tools{right:12px;bottom:95px}#axis{left:10px;bottom:87px}.playbar{width:94%;bottom:13px}}
+@media(max-width:770px){header{height:56px;padding:0 10px;gap:5px}header button{font-size:13px;padding:0 8px}#logo{font-size:18px;gap:5px}#logo svg{width:27px}main,.codeMode{display:block;height:auto}aside{border-left:0;overflow:visible}#view{height:50dvh;min-height:368px;position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line)}.top button{font-size:12px;padding:0 7px}.glass .icon{width:28px}.tools{bottom:78px}.tools button{min-height:24px}#axis{bottom:78px}#axis svg{width:52px;height:52px}.playbar{padding:6px 9px;gap:6px;bottom:8px}.playbar #play{width:34px;height:34px}nav{position:static}.chans{grid-template-columns:repeat(4,1fr)}#editor{height:70dvh}dialog{padding:14px}.config{font-size:12px}#usbState{display:none}.hidePhone{display:none}}
+#dirs button{touch-action:none;user-select:none;-webkit-touch-callout:none;position:relative;padding:11px 0 9px;gap:6px;transition:background-color .1s}
+#dirs button.sel{border-color:#2455da;background:#295cec;color:white;box-shadow:0 3px 8px #295cec33}
+#dirs button.repeat{background:#eff4ff;color:var(--blue);border-color:#abbff9}
+#dirs button.sel kbd{color:white;background:#ffffff24;border-color:#ffffff45}
+#dirs button span{display:inline-flex;align-items:center;gap:5px}
+#dirs kbd{font:600 12px Consolas,monospace;color:#566881;border:1px solid #d7dfeb;padding:0 4px;background:#f4f6fb;border-radius:4px;line-height:17px}
+#driveState{font-size:13px;font-weight:600;color:#69788b}#driveState.on{color:var(--blue)}
+#driveStop{font-size:13px;min-height:30px;padding:0 10px;border-color:#f1b6bc;background:#fff1f3;color:#c52840}
+#driveStop:disabled{color:#8892a6;opacity:1;background:#f8f9fc;border-color:#e1e6ee}
+#driveStop:before{content:'';height:9px;width:9px;border-radius:2px;background:currentColor}
+.driveHint{margin-top:-6px;display:flex;justify-content:space-between;gap:5px;align-items:center}
+.driveHint p{font-size:12.5px;color:#56657a}
+@media(max-width:770px){#walk section:first-child{gap:10px}#dirs button{padding:8px 0}#driveStop{padding:0 7px}.driveHint p{font-size:12px}}
+@media(max-width:360px){.driveHint p{max-width:170px}}
+#modal:has(#channels){width:min(740px,96vw);padding:18px 24px 20px;max-height:94dvh;scrollbar-width:thin}
+#modal:has(#channels) section{padding:14px 0;gap:11px}
+#modal:has(#channels) h3{font-size:15px}
+#modal:has(#channels) p{font-size:13px}
+#modal:has(#channels) .tiny{color:var(--sub);font-size:12px}
+#modal:has(#channels) button{min-height:34px}
+#modal:has(#channels) .topusb{position:sticky;top:-18px;background:white;z-index:4;padding:10px 0;border-bottom:1px solid var(--line)}
+#status{font-size:13px;color:#36507c;overflow-wrap:anywhere}
+#safe{margin:0 6px 0 0;width:15px;height:15px;vertical-align:middle}
+#usbInfo{font-size:13px;line-height:1.6}
+#usbInfo summary{color:#405374}
+#usbInfo[open] summary{margin-bottom:8px}
+#channels{gap:6px;grid-template-columns:repeat(8,minmax(0,1fr))}
+#channels button{flex-direction:column;gap:0;padding:5px 0;border-radius:8px}
+#channels button b{font:600 16px Consolas,monospace}
+#channels button small{font-size:12px;line-height:1.4;color:#78879a}
+#channels button.done{background:#edf8f6;border-color:#b2e2d9;color:#147462}
+#channels button.done small{color:inherit}
+#channels button.sel{background:var(--blue);border-color:var(--blue);color:white;box-shadow:0 2px 5px #2b5dea26}
+#channels button.sel small{color:white}
+#channels button:disabled{opacity:.74}
+#testBench{background:#f3f6fc;border:1px solid #dde6f4;padding:13px;border-radius:12px;display:grid;gap:9px}
+#testBench .try{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#testBench .try button{display:flex;flex-direction:column;gap:0;padding:6px;line-height:1.4}
+#testBench .try b{font:700 18px Consolas,monospace}
+#testBench .try small{font-size:12px;color:inherit;opacity:.86}
+#testBench .try .testing{border-color:var(--blue);box-shadow:0 0 0 2px #a7c1ff;opacity:1}
+#chosen{font-weight:700;font-size:15px}
+#spans button{min-height:29px;font:600 13px Consolas,monospace;padding:0 10px}
+#spans .sel{color:var(--blue)}
+#spans{padding:2px;background:#e1e8f5}
+#jointKeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#jointKeys button{padding:6px;display:grid;gap:0}
+#jointKeys button small{font-size:12px}
+#jointKeys button.sel small{color:var(--blue)}
+#assignNote{min-height:21px;color:#4169a9}
+#mapped{color:var(--blue);font:600 14px Consolas,monospace}
+#quickUndo{font-size:13px;min-height:28px;padding:0 8px}
+#stopTest{font-size:13px;min-height:34px}
+#calib summary{padding:3px 0}
+#mapping{margin:12px 0}
+#modal .flash{background:#fff1d6;color:#895423;padding:9px;border-radius:9px}
+#modal #arm{font-size:15px;min-height:42px}
+@media(max-width:580px){
+ #modal:has(#channels){padding:12px}
+ #modal:has(#channels) .topusb{top:-12px;gap:6px;flex-wrap:wrap}
+ #modal:has(#channels) .topusb #status{order:3;flex-basis:100%}
+ #modal:has(#channels) .topusb #stopTest{margin-left:auto}
+ #modal:has(#channels) h2{font-size:17px}
+ #channels{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ #channels button{padding:4px;flex-direction:row;gap:4px}
+ #channels button b{font-size:14px}
+ #channels button small{font-size:11px}
+ #jointKeys{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #jointKeys button{display:flex;gap:5px}
+ #testBench{padding:9px}
+ #testBench .try button{padding:4px}
+ #testBench .try b{font-size:16px}
+ #spans button{padding:0 6px}
+ #chosen{font-size:14px}
+ #modal #bridge{font-size:12px;padding:0 7px}
+ #modal #assignNote{min-height:0}
+}
+
+</style></head><body>
+<header><div id="logo" class="row"><svg viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#295ef1"/><path d="M6 24l3-11 8-4 8 4 3 11M9 13l8 5 8-5m-8 5v7" stroke="white" stroke-width="2.5"/><g fill="white"><circle cx="6" cy="24" r="2.3"/><circle cx="28" cy="24" r="2.3"/><circle cx="17" cy="25" r="2.3"/></g></svg>QuadLab</div><div class="subtitle">4족 로봇 시뮬레이터</div><div class="grow"></div><span id="usbState"></span><button id="codeBtn" data-i="code">Arduino<span class="hidePhone"> 코드</span></button><button id="usb" class="dark" data-i="usb">USB 연결</button><button class="icon bare" data-i="help" id="help" title="사용 안내"></button></header>
+<main><div id="view"><canvas id="scene" aria-label="드래그하여 회전할 수 있는 4족 로봇 3D 모델"></canvas>
+<div class="float top"><div class="glass group" id="cams"><button data-i="box" class="sel">3D</button><button>상단</button><button>정면</button><button>측면</button></div>
+<div class="glass group"><button id="labels" class="icon sel" title="다리 이름" data-i="tag"></button><button id="ruler" class="icon" title="치수 표시" data-i="ruler"></button><button id="grid" class="icon sel" data-i="grid" title="바닥 격자"></button><button id="fit" class="icon" data-i="fit" title="시점 초기화"></button></div></div>
+<div id="axis" class="float"></div><div class="float tools glass"><button class="icon" id="plus" data-i="plus" title="확대"></button><b id="zoom">100%</b><button class="icon" data-i="minus" id="minus" title="축소"></button></div>
+<div id="toast" hidden></div><div class="float glass playbar"><button id="play" title="재생 · Space" data-i="play"></button><button id="reset" class="icon" title="초기 자세" data-i="reset"></button><div class="divider"></div><span class="mono" id="timer">00:00.0</span><input type="range" min="0" max="1000" value="0" id="seek" title="보행 주기 탐색"><select id="speed" title="재생 속도"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1.0×</option><option value="1.5">1.5×</option><option value="2">2.0×</option></select></div>
+</div>
+<aside><div id="control"><nav><button class="active">보행 제어</button><button>관절 조정</button><button>기체 설정</button></nav>
+<div id="walk"><section><div class="spread"><h3>보행 방식</h3><span class="sub" id="gaitDesc">대각선 두 다리 교대</span></div><div class="choices" id="gaits"><button class="sel">트로트</button><button>크롤</button><button>제자리</button></div><div class="spread"><h3>실시간 조종</h3><span id="driveState" role="status">대기</span></div><div class="dirs" id="dirs"><button data-i="up" aria-keyshortcuts="W ArrowUp"><span><kbd>W</kbd>전진</span></button><button data-i="down" aria-keyshortcuts="S ArrowDown"><span><kbd>S</kbd>후진</span></button><button data-i="left" aria-keyshortcuts="A ArrowLeft"><span><kbd>A</kbd>좌회전</span></button><button data-i="right" aria-keyshortcuts="D ArrowRight"><span><kbd>D</kbd>우회전</span></button></div><div class="driveHint"><p>방향키나 버튼을 누르면 이동하고 떼면 멈춥니다.</p><button id="driveStop" title="보행 정지 · Space">정지</button></div></section><section id="walkParams"><div class="spread"><h3>보행 설정</h3><button class="bare sub" data-i="reset" id="defaults">기본값</button></div></section></div>
+<div id="manual" hidden></div><div id="geometry" hidden></div>
+<section><div class="spread"><h3>관절 모니터</h3><span class="sub">목표 각도 · °</span></div><table class="live"><thead><tr><th>다리</th><th>1축 좌우</th><th>2축 상하</th><th>발 상태</th></tr></thead><tbody id="joints"></tbody></table></section></div>
+<div id="editor" hidden><div class="spread"><h2>Arduino 코드</h2><button id="closeCode" class="icon bare" data-i="close" title="닫기"></button></div>
+<div class="spread"><select id="examples"><option>다리 교대</option><option>한 다리 인사</option><option>좌우 회전</option></select><button data-i="download" id="export">.ino 저장</button></div>
+<textarea id="source" spellcheck="false" aria-label="Arduino 코드"></textarea>
+<div class="row"><button id="run" class="primary grow" data-i="play">코드 실행</button><button id="stopCode">정지</button></div><div id="log" role="status">웹에서 먼저 실행해 보세요.</div>
+<details><summary>지원 문법과 보드 실행 방법</summary><p>웹은 Arduino C++의 일부를 해석합니다. setup, loop, int, float, bool, for, while, if/else, 사칙연산, sin, cos, abs, millis, delay, Serial.println(숫자)을 지원합니다. 배열, 임의 라이브러리, 사용자 정의 함수는 지원하지 않습니다.</p><p>joint(다리, 축, 각도)에서 다리는 FL, FR, RL, RR이고 축은 1 또는 2입니다. 각도는 중립 90° 기준 0~180°입니다. home()은 모두 90°로 복귀합니다. 매 반복에 delay를 넣고 반복문 본문은 중괄호로 감싸 주세요. 숫자 계산과 변수 범위는 C++와 다를 수 있습니다. 웹에서는 실제 보드로 코드를 전송하지 않습니다.</p><p>채널을 지정한 뒤 저장하면 Wire 제어부를 포함한 스케치를 생성합니다. Arduino IDE에서 업로드한 후 115200 baud, 새 줄로 RUN을 보내 시작하고 STOP으로 종료하세요. 실제 각도는 안전상 60~120°로 제한합니다. 다시 USB 연동하려면 연결용 스케치를 업로드하세요.</p></details></div>
+</aside></main>
+<dialog id="modal"><div class="spread"><h2 id="title"></h2><button id="x" class="icon bare" data-i="close" title="닫기"></button></div><div id="content"></div></dialog>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], by=id=>document.getElementById(id), clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), rad=Math.PI/180, {sin,cos}=Math;
+const paths={box:'M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5M12 12v10',code:'m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',usb:'M12 21V3m-3 3 3-3 3 3M6 9v4l6 4m6-7v2l-6 4M5 8h2v2H5zM17 8h2v2h-2zM11 20h2v2h-2z',help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4.6 2.5Q12 12.5 12 14m0 3h.01',tag:'M3 3h9l10 10-9 9L3 12zM8 8h.1',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',ruler:'M2 16 16 2l6 6L8 22zM6 12l3 3m0-6 2 2m1-5 3 3',fit:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',plus:'M5 12h14M12 5v14',minus:'M5 12h14',reset:'M4 10a8 8 0 1 1 1 7M4 4v6h6',play:'M6 4v16l14-8Z',pause:'M6 4h4v16H6zM15 4h4v16h-4z',up:'M12 21V3m-7 7 7-7 7 7',down:'M12 3v18m-7-7 7 7 7-7',left:'M4 10h10a6 6 0 0 1 6 6v4M9 5l-5 5 5 5',right:'M20 10H10a6 6 0 0 0-6 6v4M15 5l5 5-5 5',close:'M5 5l14 14M19 5 5 19',download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5'};
+function icon(k){return '<svg viewBox="0 0 24 24"><path d="'+paths[k]+'" '+(['play','pause'].includes(k)?'fill="currentColor"':'')+'/></svg>'}
+$$('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.i)));
+let toastTimeout;
+function toast(s){$('#toast').hidden=false;$('#toast').textContent=s;clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>$('#toast').hidden=true,3200)}
+const tags=['FL','FR','RL','RR'],names=['왼쪽 앞','오른쪽 앞','왼쪽 뒤','오른쪽 뒤'];
+let geo={w:5,d:5,h:6,a:9,b:9,c:7,bend:120,height:14,start:65}, gait=0,dir=0,params={cycle:1.8,stride:30,lift:40},angles=Array(8).fill(90),manual=angles.slice(),mode=0,playing=false,time=0,dirty=true,travel=[0,0],heading=0;
+const canvas=$('#scene'),ctx=canvas.getContext('2d'),layer=document.createElement('canvas'),lc=layer.getContext('2d');
+let az=.39,el=.535,zoom=1,W,H,S,D,CX,CY,depth,pix,buf,sel=-1,showTags=true,showGrid=true,measure=false,hits=[];
+const add=(p,q)=>[p[0]+q[0],p[1]+q[1],p[2]+q[2]],sub=(p,q)=>[p[0]-q[0],p[1]-q[1],p[2]-q[2]],mul=(p,s)=>[p[0]*s,p[1]*s,p[2]*s],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=p=>mul(p,1/(Math.hypot(...p)||1)),Z=[0,0,1],X=[1,0,0],Y=[0,1,0],v=(a)=>[cos(a),sin(a),0],up=(p,h)=>[p[0],p[1],p[2]+h],along=(p,u,t)=>add(p,mul(u,t));
+const steel=0xc2cbd6,chrome=0xe1e7ec,gold=0xd7ac54,brass=0xb3833a,black=0x242934,red=0xc83629,rubber=0x121824,blue=0x1658be;
+let ca,sa,ce,se,bodyFrame=null;
+function bodyAxes(m){
+ const a=cos(m.roll),b=sin(m.roll),c=cos(m.pitch),d=sin(m.pitch);
+ return [[a,0,-b],[b*d,c,a*d],[b*c,-d,a*c]]
+}
+function rotateBody(p,[x,y,z]){
+ return [x[0]*p[0]+y[0]*p[1]+z[0]*p[2],y[1]*p[1]+z[1]*p[2],x[2]*p[0]+y[2]*p[1]+z[2]*p[2]]
+}
+function bodyPoint(p,axes){
+ let q=rotateBody(p,axes);
+ return [q[0]+motion.x,q[1]+motion.y,q[2]+motion.z]
+}
+function project(p){
+ if(bodyFrame)p=bodyPoint(p,bodyFrame);
+ let x=p[0]*ca-p[1]*sa,d=p[0]*sa+p[1]*ca;
+ return [CX+x*S,CY+(d*se-p[2]*ce)*S,d*ce+p[2]*se]
+}
+function triangle(a,b,c,color){
+ let ay=a[1],by=b[1],cy=c[1];
+ if(by<ay){[a,b]=[b,a];[ay,by]=[by,ay]}
+ if(cy<ay){[a,c]=[c,a];[ay,cy]=[cy,ay]}
+ if(cy<by){[b,c]=[c,b];[by,cy]=[cy,by]}
+ let n=Math.max(0,Math.ceil(ay)),m=Math.min(H,Math.ceil(cy));if(n>=m)return;
+ let dx=(c[0]-a[0])/(cy-ay),dz=(c[2]-a[2])/(cy-ay);
+ for(let y=n;y<m;y++){
+ let l=y<by?a:b,r=y<by?b:c,f=(y-l[1])/(r[1]-l[1]),x0=a[0]+dx*(y-ay),z0=a[2]+dz*(y-ay),x1=l[0]+(r[0]-l[0])*f,z1=l[2]+(r[2]-l[2])*f;
+ if(x0>x1){let t=x0;x0=x1;x1=t;t=z0;z0=z1;z1=t}
+ let lo=Math.max(0,Math.ceil(x0)),hi=Math.min(W,Math.ceil(x1));if(lo>=hi)continue;
+ let step=(z1-z0)/(x1-x0),z=z0+(lo-x0)*step,k=y*W+lo;
+ for(let j=lo;j<hi;j++,k++,z+=step)if(z>=depth[k]){depth[k]=z;pix[k]=color}
+ }}
+function face(points,n,col){
+ if(bodyFrame)n=rotateBody(n,bodyFrame);
+ let x=n[0]*ca-n[1]*sa,d=n[0]*sa+n[1]*ca,y=n[2]*ce-d*se,z=d*ce+n[2]*se;
+ if(z<-.0001)return;
+ let light=.55+.49*Math.max(0,-.52*x+.73*y+.44*z)+.19*n[2]+.07*Math.max(0,x);
+ let shine=Math.pow(Math.max(0,-.29*x+.46*y+.84*z),20)*76+Math.pow(Math.max(0,.85*x+.33*y+.4*z),16)*67+Math.pow(1-z,5)*28;
+ if(col===black||col===rubber||col===red||col===blue)shine*=.32;
+ let color=0xff000000|(Math.min(255,(col&255)*light+shine+4)<<16)|(Math.min(255,((col>>8)&255)*light+shine)<<8)|Math.min(255,(col>>16)*light+shine);
+ for(let i=2;i<points.length;i++)triangle(points[0],points[i-1],points[i],color);
+}
+function block(p,u,w,h,t,col,axis=Z,cut=0){
+ let U=mul(u,w/2),V=mul(cross(axis,u),h/2),T=mul(axis,t/2),l=unit(V);
+ const outline=cut?[[1-cut*2/w,1],[-1+cut*2/w,1],[-1,1-cut*2/h],[-1,-1+cut*2/h],[-1+cut*2/w,-1],[1-cut*2/w,-1],[1,-1+cut*2/h],[1,1-cut*2/h]]:[[1,1],[-1,1],[-1,-1],[1,-1]];
+ let pts=outline.map(([x,y])=>along(along(p,U,x),V,y));
+ prism(pts,axis,T,col);
+}
+function prism(pts,axis,T,col){
+ let top=pts.map(q=>project(add(q,T))),bottom=pts.map(q=>project(sub(q,T)));
+ face(top,axis,col);face(bottom,mul(axis,-1),col);
+ for(let i=0;i<pts.length;i++){let j=(i+1)%pts.length,n=unit(cross(sub(pts[j],pts[i]),axis));face([top[i],top[j],bottom[j],bottom[i]],n,col)}
+}
+function disc(p,axis,r,t,col,N=12){
+ let U=unit(cross(axis,Math.abs(axis[2])>.9?Y:Z)),V=cross(axis,U),pts=[];
+ for(let j=0;j<N;j++){let a=j*Math.PI*2/N;pts.push(along(along(p,U,r*cos(a)),V,r*sin(a)))}
+ prism(pts,axis,mul(axis,t/2),col)
+}
+function bolt(p,n=Z,r=.215){disc(p,n,r*1.32,.075,0x737c88);disc(along(p,n,.10),n,r,.18,chrome,6);disc(along(p,n,.195),n,r*.48,.025,black,6)}
+function rod(p,q,r,col){let d=sub(q,p);disc(mul(add(p,q),.5),unit(d),r,Math.hypot(...d)+r*.62,col,7)}
+function wire(a,b,c,d,col,r=.06){
+ let q=a;for(let j=1;j<=15;j++){let t=j/15,k=1-t,p=add(add(mul(a,k**3),mul(b,3*t*k*k)),add(mul(c,3*t*t*k),mul(d,t**3)));rod(q,p,r,col);q=p}
+}
+function chassis(){
+ const {w,d,h,height:z}=geo,top=z-1,mid=top-h/2;
+ for(let i of [-1,1]){
+ block([i*(w/2-.12),0,mid],X,.24,d,h,steel);
+ block([0,i*(d/2-.12),mid],X,w-.48,.24,h,chrome);
+ for(let j of [-1,1]){disc([i*2,j*1.95,top+.17],Z,.21,.48,brass,8);bolt([i*4.6,j*2.18,top+.49],Z,.14)}
+ }
+ block([0,0,top+.39],X,10.16,5.34,.18,blue,Z,.22);
+ for(let j of [-1,1]){
+ block([.5,j*2.38,top+.705],X,7.25,.36,.45,rubber);
+ for(let i=0;i<25;i++)block([-2.83+i*.275,j*2.38,top+.934],X,.145,.14,.025,0x738195);
+ }
+ for(let j=0;j<2;j++)block([4.65-j*.31,0,top+.71],X,.27,3.9,.46,black);
+ block([.74,0,top+.56],X,1.62,1.62,.16,rubber);
+ for(let i=0;i<12;i++)for(let j of [-1,1]){
+ block([.02+i*.13,j*.94,top+.51],X,.055,.25,.055,chrome);
+ block([.74+j*.94,-.72+i*.13,top+.51],X,.25,.055,.055,chrome)}
+ for(let i=0;i<7;i++)block([2.15+(i%3)*.5,-1.36+Math.floor(i/3)*.74,top+.56],X,.33,.52,.15,i===6?red:black);
+ block([-4.5,1,top+.735],X,1.72,1.35,.53,chrome,Z,.08);
+ block([-5.38,1,top+.735],X,.06,1,.34,rubber);
+ block([-4.55,-1.35,top+.735],X,1.3,.96,.52,black);
+ for(let i=0;i<2;i++)disc([-3.3+i*.61,-1.33,top+.71],Z,.245,.46,steel);
+ for(let i=0;i<4;i++)block([-2+i*.5,1.32,top+.55],X,.28,.16,.12,i===0?0x20ecb6:gold);
+ block([0,-3.51,top-.5],X,5.9,1.8,.17,0x203a87);
+ block([0,-3.85,top-.23],X,5.4,.75,.49,black);
+ for(let i=0;i<16;i++)block([-2.4+i*.31,-3.84,top+.06],X,.12,.44,.19,gold)
+}
+function joints(i,q=angles){
+ const {w,d,a,b,bend,c,height,start}=geo,s=i%2?1:-1,f=i<2?1:-1;
+ let alpha=(start+q[2*i]-90)*rad,beta=alpha-(180-bend)*rad;
+ let u=[s*cos(alpha),f*sin(alpha),0],v1=[s*cos(beta),f*sin(beta),0],o=[s*w/2,f*d/2,c],k=along(o,u,a),m=along(k,v1,b),pitch=(q[2*i+1]-90)*rad;
+ let down=add(mul(v1,sin(pitch)),mul(Z,-cos(pitch))),foot=along(m,down,c);
+ return {o,k,m,u,v1,down,foot,s,f};
+}
+function previewLeg(i,axes){
+ let p=joints(i);
+ if(!axes)return p;
+ // Approximate vertical compliance at the mount. Keep the low edge of the
+ // tilted rubber sole on the floor without stretching any of the three links.
+ let side=cross(Z,p.v1),front=cross(p.down,side);
+ let edge=2.335*Math.abs(rotateBody(side,axes)[2])+.905*Math.abs(rotateBody(front,axes)[2]);
+ let dz=(motion.clearance[i]+edge-bodyPoint(p.foot,axes)[2])/axes[2][2];
+ for(let point of [p.o,p.k,p.m,p.foot])point[2]+=dz;
+ return p
+}
+function leg(i,pose){
+ let {o,k,m,u,v1:b,down,foot,s,f}=pose,n=cross(Z,u),t=cross(Z,b),a=geo.a,L=geo.b,c=geo.c;
+ let gap=geo.height-o[2]-6;
+ if(Math.abs(gap)>.1)block(up(o,4.75+gap/2),u,1.67,1.67,Math.abs(gap)+.22,steel,Z,.18);
+ let h=up(o,2.1),p=along(h,u,2.1),highlight=sel===i?0x5382ff:gold;
+ block(p,u,4,2.05,3.85,black,Z,.17);
+ block(p,u,4.06,2.09,1.42,red,Z,.08);
+ block(up(p,1.68),u,4.1,2.14,.54,rubber,Z,.12);
+ for(let j of [-1,1]){
+ block(along(p,n,j*1.14),u,4.45,.16,4.25,steel);
+ block(along(along(p,n,j*1.24),u,.18),u,2.95,.07,1.23,red);
+ for(let l of [-1,1])bolt(along(along(up(p,1.51*l),n,1.25*j),u,1.8),mul(n,j),.16)
+ }
+ block(up(p,2.2),u,4.62,2.42,.2,chrome,Z,.23);
+ disc(up(o,4.43),Z,.87,.34,steel,24);disc(up(o,4.65),Z,.55,.17,black,18);bolt(up(o,4.77));
+ block(up(along(o,u,a/2),-.04),u,a+.8,2.39,.31,steel,Z,.36);
+ block(up(along(o,u,(a+4.2)/2),.23),u,a-3.8,2.3,.25,chrome,Z,.26);
+ for(let j of [-1,1])block(along(up(along(o,u,(a+4.2)/2),.49),n,j*1.03),u,a-4,.18,.48,steel);
+ for(let x of [4.85,5.71,6.64])disc(up(along(o,u,x),.37),Z,.26,.035,black);
+ let center=along(k,b,L/2);
+ block(up(center,.37),b,L+1.34,2.09,.31,brass,Z,.56);
+ block(up(center,.59),b,L+1.27,2.01,.2,highlight,Z,.55);
+ for(let j of [-1,1])block(along(up(center,.715),t,j*.68),b,L-1.6,.12,.09,0xf1ce80);
+ for(let x of [0,1.23,L-2,L-.62])bolt(up(along(k,b,x),.71),Z,.26);
+ for(let x of [2.2,L-3.05])disc(up(along(k,b,x),.705),Z,.16,.04,brass);
+ let servo=along(m,b,-1.6);
+ block(up(servo,-.97),b,4.05,3.55,2.05,black,Z,.18);
+ block(up(servo,-.97),b,4.08,1.63,2.09,red);
+ for(let j of [-1,1]){
+ let out=mul(t,j),br=along(up(servo,-.82),out,1.9);
+ block(br,b,4.7,.22,2.37,chrome);
+ for(let x of [-1.84,.35])bolt(along(along(br,out,.18),b,x),out,.22);
+ disc(along(m,out,2.13),out,.84,.38,black,20);
+ disc(along(m,out,2.38),out,.75,.22,highlight,20);bolt(along(m,out,2.54),out,.32);
+ let toe=along(along(m,down,(c-.6)/2),out,2.22);
+ block(toe,down,c+.5,1.83,.22,highlight,out,.38);
+ for(let x of [1.43,c-1.26])disc(along(along(along(m,down,x),out,2.345),b,.13),out,.18,.06,0x79572e);
+ block(along(along(m,down,c*.53),out,2.36),down,c*.46,.22,.06,0xf2cf86,out,.07);
+ }
+ block(along(m,down,c-.32),t,4.61,1.75,.41,brass,down,.28);
+ block(along(m,down,c-.115),t,4.67,1.81,.23,rubber,down,.27);
+ for(let j=-1;j<=1;j++){
+ let col=[0x49251b,0xd4401f,0xf49b27][j+1];
+ if(j===0){
+ let q=up(along(o,u,3.3),3.93);
+ wire(q,up(q,1.8),[s*3.7,-2.4,geo.height+1.6],[s*1.9,-3.7,geo.height-.83],0x7c3822,.104);
+ }
+ let a0=[s*(1.22+i*.24+j*.16),-3.8,geo.height-.87],a1=[s*5,-3+f*5,geo.height+2.1+j*.12];
+ let end=along(up(servo,.08),t,j*.145);
+ wire(a0,a1,up(along(k,b,1.4),3.86+j*.15),end,col,.078);
+ }
+}
+
+function screen(p){let [x,y]=project(p);return [x/D,y/D]}
+function line(p,q,color,width=1){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke()}
+function sticker(x,y,str,col='#294776',bg='white'){
+ ctx.font='bold 13px Consolas, monospace';let w=ctx.measureText(str).width+19;
+ ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(x-w/2,y-12,w,24,6);ctx.shadowColor='#25375524';ctx.shadowBlur=6;ctx.shadowOffsetY=2;ctx.fill();ctx.shadowBlur=ctx.shadowOffsetY=0;
+ ctx.fillStyle=col;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(str,x,y+1)
+}
+function render(){
+ let w=canvas.clientWidth,h=canvas.clientHeight;
+ if(!w||!h)return;
+ D=Math.min(2,Math.max(1,Math.sqrt(1650000/(w*h))));
+ if(W!==Math.round(w*D)||H!==Math.round(h*D)){
+ W=canvas.width=layer.width=Math.round(w*D);H=canvas.height=layer.height=Math.round(h*D);buf=lc.createImageData(W,H);pix=new Uint32Array(buf.data.buffer);depth=new Float32Array(W*H)}
+ ca=cos(az+heading);sa=sin(az+heading);ce=cos(el);se=sin(el);
+ let scale=Math.max(1,(geo.a+geo.b+geo.w*.5)/20.5,geo.height/14);
+ S=Math.min(W/54,H/(Math.max(35,43*se+14*ce)+7))*zoom/scale;
+ CX=W/2;CY=H*.49+S*geo.height*.43*ce;
+ ctx.setTransform(D,0,0,D,0,0);ctx.clearRect(0,0,w,h);pix.fill(0);depth.fill(-1e5);
+ let axes=motion?bodyAxes(motion):null,poses=tags.map((_,i)=>previewLeg(i,axes));
+ let drop=motion?0:Math.min(...poses.map(p=>p.foot[2]));
+ let ga=cos(az),gs=sin(az);
+ function ground(x,y){return [w/2+(x*ga-y*gs)*S/D,CY/D+(x*gs+y*ga)*S/D*se]}
+ if(showGrid&&se>.015){
+ for(let i=-42;i<=42;i++){
+ let a=i*2.5-travel[0]%10,b=i*2.5-travel[1]%10,col=i%4?'#7c96b329':'#7490b346';
+ line(ground(a,-110),ground(a,110),col,.85);line(ground(-110,b),ground(110,b),col,.85)
+ }}
+ function shadow(p,r,opacity){let [x,y]=screen(p);ctx.save();ctx.translate(x,y);ctx.scale(S*r/D,Math.max(.055,se)*S*r/D);let g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(24,39,62,'+opacity+')');g.addColorStop(1,'rgba(24,39,62,0)');ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore()}
+ shadow([.8+(motion?.x||0),motion?.y||0,0],14,.2);
+ poses.forEach((p,i)=>{
+  let f=axes?bodyPoint(p.foot,axes):p.foot,k=axes?bodyPoint(p.k,axes):p.k;
+  let height=motion?motion.clearance[i]:f[2]-drop;
+  shadow([k[0]+1,k[1],0],7,.15);shadow([f[0],f[1],0],4.6,.18);shadow([f[0],f[1],0],2.9,.45/(1+height))
+ });
+ bodyFrame=axes;
+ CY+=drop*ce*S;chassis();poses.forEach((p,i)=>leg(i,p));lc.putImageData(buf,0,0);ctx.drawImage(layer,0,0,w,h);
+ hits=[];
+ if(showTags&&!measure)poses.forEach((p,i)=>{
+ let [x,y]=screen(up(p.m,1.2)),sx=x>w/2?1:-1,sy=y>h*.52?1:-1;
+ if(el===0){sy=(Math.abs(az-Math.PI/2)<.01?p.s:p.f)===1?1:-1}
+ let a=clamp(x+sx*Math.min(60,w*.085),20,w-20),b=clamp(y+sy*Math.min(44,h*.07),74,h-80);
+ if(x<0||x>w||y<0||y>h)return;
+ line([x,y],[a,b],'#7083a9',1.1);ctx.beginPath();ctx.arc(x,y,3.5,0,7);ctx.fillStyle='#2a5ff0';ctx.fill();ctx.strokeStyle='#fff';ctx.stroke();
+ sticker(a,b,tags[i],sel===i?'white':'#2853a4',sel===i?'#295ef1':'#fff');hits.push([a,b,i])
+ });
+ if(measure){
+ let p=poses[1];
+ function dim(o,k,s,dx=0,dy=-17){let a=screen(o),b=screen(k),u=[a[0]+dx,a[1]+dy],v=[b[0]+dx,b[1]+dy];line(a,u,'#285eee');line(b,v,'#285eee');line(u,v,'#285eee',1.7);sticker((u[0]+v[0])/2,(u[1]+v[1])/2,s,'#fff','#285eee')}
+ dim(up(p.o,.8),up(p.k,.8),geo.a+' cm',-15,15);dim(up(p.k,.8),up(p.m,.8),geo.b+' cm',8,-27);
+ if(ce>.15){
+  let h=axes?bodyPoint([-geo.w/2,0,geo.height],axes)[2]:geo.height-drop;
+  dim(p.m,p.foot,geo.c+' cm',35,1);dim([-geo.w/2,0,geo.height-h/(axes?axes[2][2]:1)],[-geo.w/2,0,geo.height],h.toFixed(1)+' cm',-48,0)
+ }
+ let a=screen(p.k);sticker(a[0],a[1],geo.bend+'°');sticker(w/2,88,'BODY  '+geo.w+' × '+geo.d+' × '+geo.h+' cm')
+ }
+ bodyFrame=null;
+ let axis='<svg viewBox="-42 -42 84 84">';
+ [X,Y,Z].forEach((u,i)=>{let a=project(u),x=(a[0]-CX)/S*27,y=(a[1]-CY)/S*27,c=['#e05c54','#229f77','#336bea'][i];axis+='<path d="M0 0L'+x+' '+y+'" stroke="'+c+'" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="3" fill="'+c+'"/><text text-anchor="middle" x="'+x*1.32+'" y="'+(y*1.32+4)+'" fill="'+c+'">'+'XYZ'[i]+'</text>'});
+ $('#axis').innerHTML=axis+'<circle r="3" fill="#7e8999"/></svg>';$('#zoom').textContent=Math.round(zoom*100)+'%';
+}
+function choose(id,i){$$(id+' button').forEach((e,j)=>e.classList.toggle('sel',j===i))}
+function options(id,f){$$(id+' button').forEach((e,i)=>e.onclick=()=>{choose(id,i);f(i);dirty=true})}
+function camera(i){[az,el]=[[.39,.535],[0,Math.PI/2],[0,0],[Math.PI/2,0]][i];heading=0;zoom=1;dirty=true;choose('#cams',i)}
+options('#cams',camera);
+$('#fit').onclick=()=>camera(0);
+function scaleBy(x){zoom=clamp(zoom*x,.45,3);dirty=true}
+$('#plus').onclick=()=>scaleBy(1.12);$('#minus').onclick=()=>scaleBy(1/1.12);
+canvas.onwheel=e=>{e.preventDefault();scaleBy(Math.exp(-e.deltaY*.001))};
+let drag=null;
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,az,el]};
+canvas.onpointermove=e=>{if(drag){az=drag[2]-(e.clientX-drag[0])*.007;el=clamp(drag[3]+(e.clientY-drag[1])*.007,0,Math.PI/2);choose('#cams',-1);dirty=true}};
+canvas.onpointerup=e=>{if(drag&&Math.hypot(drag[0]-e.clientX,drag[1]-e.clientY)<5){let hit=hits.find(([x,y])=>Math.abs(x-e.offsetX)<22&&Math.abs(y-e.offsetY)<17);if(hit&&$('#editor').hidden){setTab(1);pickLeg(hit[2])}}drag=null};
+canvas.onpointercancel=()=>drag=null;
+for(let [id,toggle] of [['grid',()=>showGrid=!showGrid],['labels',()=>showTags=!showTags],['ruler',()=>measure=!measure]])by(id).onclick=()=>{by(id).classList.toggle('sel',toggle());dirty=true};
+new ResizeObserver(()=>dirty=true).observe(canvas);
+
+
+// A key or pointer owns its command until its own release.
+const held=new Map(), driveKeys={KeyW:0,ArrowUp:0,KeyS:1,ArrowDown:1,KeyA:2,ArrowLeft:2,KeyD:3,ArrowRight:3};
+let live=false,forward=0,steer=0,motion=null;
+const driveNames=['전진','후진','좌회전','우회전'];
+function controlsAvailable(){
+ return mode===0 && $('#editor').hidden && !$('#modal').open && !document.hidden && !pending;
+}
+function drawDrive(){
+ const down=new Set(held.values());
+ $$('#dirs button').forEach((button,i)=>{
+  button.classList.toggle('sel',live&&down.has(i));
+  button.classList.toggle('repeat',playing&&!live&&gait!==2&&i===dir);
+  button.setAttribute('aria-pressed',String(live&&down.has(i)))
+ });
+ const move=[forward>0?'전진':forward<0?'후진':'',steer>0?'좌회전':steer<0?'우회전':''].filter(Boolean).join(' + ');
+ const desc=gait===2?'제자리':live?move:driveNames[dir];
+ $('#driveState').textContent=motion?.stop?'정지 중':playing?desc+(live?' 중':' · 반복'):'대기';
+ $('#driveState').classList.toggle('on',playing);
+ $('#driveStop').disabled=!playing&&!held.size;
+ $('#play').title=playing?(live?'조종 정지':'일시정지'):'선택 방향으로 반복 재생';
+}
+function stopDrive(){
+ servoPlan=null;
+ held.clear();forward=steer=0;motion=null;
+ if(live){
+  live=false;angles.fill(90);manual=angles.slice();play(false);dirty=true;
+  if(sending&&!busy)write(packet());
+ }else drawDrive()
+}
+function brake(){
+ servoPlan=null;
+ if(live||held.size){stopDrive();return}
+ play(false);angles.fill(90);manual=angles.slice();dirty=true;
+ if(sending&&!busy)write(packet())
+}
+function updateDrive(){
+ let down=new Set(held.values());
+ let y=Number(down.has(0))-Number(down.has(1)),x=Number(down.has(2))-Number(down.has(3));
+ if(!y&&!x){
+  if(sending&&live){
+   // Put the feet down where they are. Recentering the hips under load drags them.
+   servoPlan=null;live=false;forward=steer=0;
+   const settling=Math.max(...angles.filter((_,j)=>j%2).map(v=>Math.abs(v-90)));
+   settleUntil=performance.now()+settling*12+100;
+   for(let j=1;j<8;j+=2)angles[j]=90;
+   manual=angles.slice();play(false);if(!busy)write(packet());return
+  }
+  if(motion){
+   forward=steer=0;
+   if(!motion.stop)beginLanding();
+   drawDrive();return
+  }
+  if(!held.size){stopDrive();return}
+  forward=steer=0;angles.fill(90);play(false);dirty=true;return
+ }
+ if(!live){
+  time=0;live=true;
+  if(!sending)motion=startWalk()
+ }else if(motion?.stop){
+  motion.stop=null;blendFromPose(motion)
+ }
+ forward=y;steer=x;dir=y>0?0:y<0?1:x>0?2:3;
+ play(true)
+}
+function releaseDrive(id){if(held.delete(id))updateDrive()}
+function driveDirection(side){
+ if(!live)return [1,-1,side,-side][dir];
+ return (forward && steer) ? .65*forward+.35*side*steer : forward+side*steer
+}
+function initDrive(){
+ $$('#dirs button').forEach((b,i)=>{
+  b.oncontextmenu=e=>e.preventDefault();
+  b.addEventListener('pointerdown',e=>{
+   if(e.button!==0||!controlsAvailable())return;
+   e.preventDefault();b.setPointerCapture(e.pointerId);
+   held.set(e.pointerId,i);updateDrive()
+  });
+  for(let event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,e=>releaseDrive(e.pointerId));
+  b.onpointermove=e=>{
+   if(!held.has(e.pointerId))return;
+   const r=b.getBoundingClientRect();
+   if(!e.buttons||e.clientX<r.left-8||e.clientX>r.right+8||e.clientY<r.top-8||e.clientY>r.bottom+8)releaseDrive(e.pointerId)
+  };
+ });
+ $('#driveStop').onclick=brake;
+ document.addEventListener('keydown',e=>{
+  if(e.code==='Escape'){disarm();play(false);return}
+  if(!$('#editor').hidden||$('#modal').open||e.target.matches('textarea,[contenteditable=true]'))return;
+  if(e.code==='Space'&&(live||held.size||mode===0&&(playing||sending||!e.target.matches('button,select,input'))||e.repeat)){
+   e.preventDefault();if(!e.repeat)brake();return
+  }
+  if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+  let i=driveKeys[e.code];
+  if(e.target.matches('#dirs button')&&e.code==='Enter')i=Array.from($$('#dirs button')).indexOf(e.target);
+  if(i!==undefined&&controlsAvailable()){
+   if(e.code.startsWith('Arrow')&&e.target.matches('input,select'))return;
+   e.preventDefault();
+   if(!e.repeat&&!held.has(e.code)){held.set(e.code,i);updateDrive()}
+   return
+  }
+  if(e.code==='Space'&&e.target.matches('#dirs button')){e.preventDefault();brake();return}
+  if(e.code==='Space'&&!e.target.matches('input,select,button')){
+   e.preventDefault();if(!e.repeat)toggle()
+  }
+ });
+ document.addEventListener('keyup',e=>releaseDrive(e.code));
+ window.addEventListener('blur',()=>{if(live||held.size)stopDrive();if(sending||pending||testActive){disarm();play(false)}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopDrive()});
+ window.addEventListener('pagehide',stopDrive);
+ drawDrive()
+}
+
+function fill(e){e.style.setProperty('--fill',100*(+e.value-e.min)/(e.max-e.min)+'%')}
+function range(parent,id,label,val,min,max,step,unit,onchange){
+ let el=document.createElement('label');el.className='range';el.innerHTML='<span class="spread"><b>'+label+'</b><output></output></span><input id="'+id+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'">';
+ parent.append(el);let r=el.lastChild;r.update=()=>{el.querySelector('output').textContent=(+r.value).toFixed(step<1?1:0)+unit;fill(r)};
+ r.oninput=()=>{r.update();onchange(+r.value);dirty=true};r.update()
+}
+function poseAt(t){
+ let q=[];
+ for(let i=0;i<4;i++){
+ let f=i<2?1:-1,s=i%2?1:-1,p=(t/params.cycle+(gait===1?[0,.5,.75,.25]:[0,.5,.5,0])[i])%1,r=gait===1?.25:.5;
+ let lift=p<r?sin(Math.PI*p/r)**2:0, swing=p<r?-cos(Math.PI*p/r):cos(Math.PI*(p-r)/(1-r));
+ let direction=driveDirection(s);
+ q.push(90+(gait===2?0:f*direction*params.stride*swing),90+params.lift*lift)
+ }
+ return q
+}
+// Interactive preview only. The physical gait uses separate, timed servo commands.
+const neutral=Array(8).fill(90);
+const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+const mix=(a,b,t)=>a+(b-a)*t;
+function blendFromPose(m){
+ m.from=angles.slice();m.fromLift=m.clearance.slice();m.blend=0
+}
+function startWalk(){
+ let home=tags.map((_,i)=>joints(i,neutral).foot);
+ let m={home,anchors:home.map(p=>p.slice()),speed:0,yaw:0,power:0,stride:params.stride,lift:params.lift,
+        x:0,y:0,z:0,roll:0,pitch:0,clearance:tags.map((_,i)=>joints(i).foot[2])};
+ blendFromPose(m);return m
+}
+// Positions in a frame travelling along an arc, also used in reverse for planted feet.
+function arcPoint(p,distance,angle){
+ let c=cos(angle),s=sin(angle),half=angle*.5;
+ let length=Math.abs(half)<1e-6?distance:distance*sin(half)/half;
+ return [p[0]*c-p[1]*s-length*sin(half),p[0]*s+p[1]*c+length*cos(half)]
+}
+// In the horizontal plane the last link adds c*sin(pitch) to the second arm.
+// Solve the resulting fixed-elbow triangle, limiting reach on tight turns.
+function footAngles(i,x,y){
+ const {a,b,c,bend,start,w,d}=geo,delta=(180-bend)*rad;
+ x=(i%2?x:-x)-w/2;y=(i<2?y:-y)-d/2;
+ let reach=Math.sqrt(Math.max(0,x*x+y*y-(a*sin(delta))**2))-a*cos(delta);
+ const maxExtension=sin(40*rad);
+ let extension=clamp((reach-b)/c,-maxExtension,maxExtension);
+ reach=b+c*extension;
+ let yaw=(Math.atan2(y,x)+Math.atan2(reach*sin(delta),a+reach*cos(delta)))/rad-start;
+ return [clamp(yaw,-motion.stride,motion.stride),Math.asin(extension)/rad]
+}
+function beginLanding(){
+ const m=motion;
+ // Close in diagonal pairs so there is always support, even between steps.
+ const first=m.clearance[0]+m.clearance[3]>=m.clearance[1]+m.clearance[2]?0:1;
+ m.stop={elapsed:0,first,angles:angles.slice(),lift:m.clearance.slice(),
+         body:[m.x,m.y,m.z,m.roll,m.pitch],speed:m.speed,yaw:m.yaw}
+}
+function landStep(dt){
+ const m=motion,s=m.stop;
+ s.elapsed+=dt;
+ let t=s.elapsed/.46,fade=1-smooth(t);
+ [m.x,m.y,m.z,m.roll,m.pitch]=s.body.map(v=>v*fade);
+ m.speed=s.speed*(1-smooth(t*3));m.yaw=s.yaw*(1-smooth(t*3));
+ moveBase(m.speed*dt,m.yaw*dt);
+ for(let i=0;i<4;i++){
+  let j=2*i,pair=i===0||i===3?0:1;
+  let u=clamp(2*t-(pair===s.first?0:1),0,1),k=smooth(u);
+  let step=s.lift[i]>.025?0:Math.min(1,Math.hypot(s.angles[j]-90,s.angles[j+1]-90)/10)*sin(Math.PI*u)**2;
+  angles[j]=mix(s.angles[j],90,k);
+  angles[j+1]=mix(s.angles[j+1],90,k)+step*Math.min(10,m.lift);
+  m.clearance[i]=s.lift[i]*(1-k)+step*.18;
+  let foot=joints(i).foot;
+  m.anchors[i]=[foot[0]+m.x,foot[1]+m.y]
+ }
+ if(t>=1){
+  // Opposite keys may still be held. Releasing just one must resume the other.
+  motion=null;live=false;angles.fill(90);manual=angles.slice();play(false)
+ }
+}
+function moveBase(distance,angle){
+ let mid=heading+angle*.5;
+ travel[0]-=sin(mid)*distance;travel[1]+=cos(mid)*distance;heading+=angle
+}
+function walkStep(dt){
+ const m=motion;
+ if(m.stop){landStep(dt);return}
+ const follow=1-Math.exp(-dt/.115);
+ m.stride=mix(m.stride,params.stride,follow);m.lift=mix(m.lift,params.lift,follow);
+ const {cycle}=params,{stride,lift}=m,crawl=gait===1,ratio=crawl ? .25 : .5;
+ const stance=cycle*(1-ratio),radius=Math.hypot(...m.home[0].slice(0,2));
+ const arm=Math.hypot(m.home[0][0]+geo.w/2,m.home[0][1]-geo.d/2);
+ const strideLength=2*Math.min(.7*arm*sin(stride*rad),geo.c*sin(40*rad));
+ // At rest the first supporting feet are already halfway through their reach.
+ const start=.46+.54*smooth((time/stance-.55)/.55);
+ const pace=gait===2?0:start*strideLength/stance;
+ m.speed=mix(m.speed,pace*forward*(steer ? .65 : 1),follow);
+ m.yaw=mix(m.yaw,pace*steer*(forward ? .35 : 1)/Math.max(radius,1),follow);
+ m.power=mix(m.power,1,follow);
+ const ds=m.speed*dt,da=m.yaw*dt;
+ moveBase(ds,da);
+ time+=dt;m.blend=Math.min(1,m.blend+dt/.16);
+ const phase=time/cycle,wave=phase*2*Math.PI,blend=smooth(m.blend);
+ // Shift weight towards the supporting feet and bank into a turn.
+ let sway=crawl ? .58*sin(wave+.35) : .23*sin(wave);
+ let drive=clamp(m.speed*stance/strideLength,-1,1),turn=clamp(m.yaw*radius*stance/strideLength,-1,1);
+ let beat=sin(wave*(crawl?2:1))**2;
+ m.x=mix(m.x,sway*m.power-.42*turn,follow);
+ m.y=mix(m.y,.28*drive+(crawl ? -.32*sin(2*wave+.6) : .08*sin(2*wave))*m.power,follow);
+ m.z=mix(m.z,(-.16+.23*beat)*m.power,follow);
+ m.roll=mix(m.roll,(.52*sway-1.3*turn)*rad,follow);
+ m.pitch=mix(m.pitch,(-1.15*drive+.32*sin(2*wave))*rad,follow);
+ const offsets=crawl?[0,.5,.75,.25]:[0,.5,.5,0];
+ for(let i=0;i<4;i++){
+  let p=(phase+offsets[i])%1,u=Math.min(1,p/ratio),arc=sin(Math.PI*u)**2;
+  let anchor=arcPoint(m.anchors[i],-ds,-da);
+  // Finish aiming before contact, so late steering cannot jerk a foot sideways.
+  let aim=ratio*.82;
+  if(p-dt/cycle<aim){
+   // The next stance needs a full stride even while the body is accelerating.
+   let ahead=(stance*.5+(ratio-p)*cycle)/start;
+   let target=arcPoint(m.home[i],m.speed*ahead,m.yaw*ahead);
+   let prev=smooth((p-dt/cycle)/aim),k=(smooth(p/aim)-prev)/Math.max(1e-10,1-prev);
+   anchor=[mix(anchor[0],target[0],k),mix(anchor[1],target[1],k)]
+  }
+  m.anchors[i]=anchor;
+  let [yaw,pitch]=footAngles(i,anchor[0]-m.x,anchor[1]-m.y);
+  let j=i*2;
+  angles[j]=mix(m.from[j],90+yaw,blend);
+  angles[j+1]=mix(m.from[j+1],90+mix(pitch,lift,arc),blend);
+  m.clearance[i]=mix(m.fromLift[i],geo.c*(1-cos(lift*rad))*arc,blend)
+ }
+}
+// One tick per actual USB packet, independent of rendering speed.
+let servoPlan=null;
+const servoGroups=()=>gait===1?[[0],[2],[1],[3]]:[[0,3],[1,2]];
+function servoStride(){
+ return Math.min(params.stride,...tags.map((_,i)=>gaitSpan-Math.abs(cfg.trim[2*i])))
+}
+function servoLift(i){
+ const j=2*i+1;
+ return Math.min(params.lift,gaitSpan-cfg.sign[j]*cfg.trim[j])
+}
+function queueServo(plan,goal,seconds,label){
+ const start=plan.queue.length?plan.queue[plan.queue.length-1].goal:angles;
+ const distance=Math.max(...goal.map((v,j)=>Math.abs(v-start[j])));
+ // 50 ms packets, trapezoidal profile. Stay below the board's 2 degrees / 20 ms.
+ const frames=Math.max(1,Math.ceil(distance/3.5),Math.ceil(seconds*20));
+ plan.queue.push({start:start.slice(),goal:goal.slice(),frames,tick:0,label})
+}
+function planStride(plan){
+ const groups=servoGroups(),q=angles.slice();
+ const limit=servoStride();
+ const beat=params.cycle/groups.length/Math.max(.25,Number($('#speed').value));
+ // Positive local yaw opens the front and rear legs in opposite directions.
+ const hip=tags.map((_,i)=>{
+  const front=i<2?1:-1,side=i%2?1:-1;
+  const drive=plan.forward&&plan.turn ? .65*plan.forward+.35*side*plan.turn : plan.forward+side*plan.turn;
+  return gait===2?0:limit*front*drive
+ });
+ // Resume with an airborne group or the feet furthest from their next placement.
+ if(plan.next==null){
+  plan.next=groups.findIndex(group=>group.some(i=>q[2*i+1]>90));
+  if(plan.next<0){
+   const reach=groups.map(group=>group.reduce((sum,i)=>sum+Math.abs(90+hip[i]-q[2*i]),0));
+   plan.next=reach.indexOf(Math.max(...reach))
+  }
+ }
+ const legs=groups[plan.next];
+ plan.next=(plan.next+1)%groups.length;
+ const sweep=hip.map((v,i)=>{
+  if(legs.includes(i))return 90+v;
+  // Spread the return stroke over the steps this foot spends on the floor.
+  const step=2*v/(groups.length-1);
+  return clamp(q[2*i]-step,90-Math.abs(v),90+Math.abs(v))
+ });
+ if(plan.forward&&gait!==2){
+  // A single uninterrupted hip sweep. Lift during its first half and lower
+  // during its second half, without a separate hold or contact phase.
+  const start=q.slice(),peak=[];
+  sweep.forEach((v,i)=>{
+   q[2*i]=v;
+   q[2*i+1]=90;
+   peak[i]=legs.includes(i)?90+servoLift(i):90
+  });
+  const halfDistance=Math.max(...peak.map((v,i)=>Math.max(
+   Math.abs(q[2*i]-start[2*i])/2,Math.abs(v-start[2*i+1]),v-90)));
+  const frames=2*Math.max(Math.ceil(beat*10),Math.ceil(halfDistance/3.5));
+  plan.queue.push({start,goal:q,peak,frames,tick:0,label:'보행'});
+  return
+ }
+ // Turn only after the swing feet have cleared the floor. The other feet
+ // push while these feet recover, with no loaded four-foot sweep.
+ for(let i of legs)q[2*i+1]=90+servoLift(i);
+ queueServo(plan,q,beat*.28,'발 들기');
+ queueServo(plan,q,.1,'들기 유지');
+ if(gait!==2){
+  sweep.forEach((v,i)=>q[2*i]=v);
+  queueServo(plan,q,beat*.38,'회전 밀기');
+  queueServo(plan,q,.1,'회전 마무리')
+ }
+ for(let i of legs)q[2*i+1]=90;
+ queueServo(plan,q,beat*.28,'착지');
+ queueServo(plan,q,.1,'지지');
+}
+function servoEase(u){
+ return (u<.15 ? u*u/.3 : u>.85 ? .85-(1-u)**2/.3 : u-.075)/.85
+}
+function advanceServos(){
+ const move=live?forward:[1,-1,0,0][dir],turn=live?steer:[0,0,1,-1][dir];
+ if(!servoPlan||servoPlan.forward!==move||servoPlan.turn!==turn||servoPlan.gait!==gait){
+  servoPlan={forward:move,turn,gait,next:gait===2?0:null,queue:[]};
+  if(gait===2||(!move&&angles.some((v,j)=>j%2&&v!==90))){
+   const down=angles.map((v,j)=>j%2?90:v);
+   queueServo(servoPlan,down,.1,'착지');
+   queueServo(servoPlan,down,.1,'지지')
+  }
+ }
+ if(!servoPlan.queue.length)planStride(servoPlan);
+ const segment=servoPlan.queue[0],u=++segment.tick/segment.frames;
+ const prev=angles;
+ angles=segment.start.map((a,j)=>{
+  if(!segment.peak)return mix(a,segment.goal[j],servoEase(u));
+  if(j%2===0)return mix(a,segment.goal[j],u);
+  const high=segment.peak[j>>1];
+  return u<=.5?mix(a,high,servoEase(2*u)):mix(high,segment.goal[j],servoEase(2*u-1))
+ });
+ if(segment.tick===segment.frames)servoPlan.queue.shift();
+ time+=.05;estimateTravel(prev,.05);dirty=true;
+ const label=gait===2?'제자리':move&&turn?driveNames[dir]+' + '+driveNames[turn>0?2:3]:driveNames[dir];
+ $('#driveState').textContent=label+' · '+segment.label
+}
+function advance(dt){
+ if(motion){
+  // Keep contact changes independent of render speed, even at 2× playback.
+  const count=Math.ceil(dt*120);
+  for(let i=0;i<count&&motion;i++)walkStep(dt/count);
+  return
+ }
+ let prev=angles;time+=dt;angles=poseAt(time);
+ estimateTravel(prev,dt)
+}
+function estimateTravel(prev,dt){
+ // Fit a planar translation / yaw to the feet on the ground.
+ let dx=0,dy=0,turn=0,n=0;
+ for(let i=0;i<4;i++)if(angles[i*2+1]<90.05&&prev[i*2+1]<90.05){
+ let a=joints(i,prev).foot,b=joints(i).foot,x=a[0]-b[0],y=a[1]-b[1];
+ dx+=x;dy+=y;turn+=(b[0]*y-b[1]*x)/Math.max(1,b[0]**2+b[1]**2);n++
+ }
+ if(n&&gait!==2){
+  if(live?forward:dir<2){
+   let step=dy/n;
+   if(live)step=forward*clamp(step*forward,0,36*dt);
+   travel[0]-=sin(heading)*step;travel[1]+=cos(heading)*step
+  }
+  if(live?steer:dir>=2)heading+=live?steer*clamp(steer*turn/n,0,1.6*dt):turn/n
+ }
+}
+function play(x){playing=x;$('#play').innerHTML=icon(x?'pause':'play');$('#play').title=(x?'일시정지':'재생')+' · Space';drawDrive();dirty=true}
+function reset(){
+ servoPlan=null;
+ if(live||held.size)stopDrive();
+ play(false);time=0;travel=[0,0];heading=0;angles.fill(90);manual=angles.slice();runner=null;codeActive=false;
+ if(mode===1)pickLeg(sel);dirty=true
+}
+function toggle(){
+ if(live||held.size){stopDrive();return}
+ if(!$('#editor').hidden){if(!runner)runCode();else play(!playing);return}
+ if(mode!==0)setTab(0);
+ if(!sending&&!playing&&time===0)angles=poseAt(0);
+ play(!playing)
+}
+function setTab(i){
+ if(live||held.size)stopDrive();
+ if(mode!==i){if(i===1){manual=angles.slice();play(false)}else if(mode===1)reset()}
+ mode=i;$$('nav button').forEach((e,k)=>e.classList.toggle('active',i===k));
+ ['walk','manual','geometry'].forEach((id,k)=>by(id).hidden=i!==k);
+ sel=i===1?Math.max(0,sel):-1;
+ if(i===1)pickLeg(sel);
+ dirty=true
+}
+function pickLeg(i){
+ sel=i;choose('#legSelect',i);$('#legName').textContent=names[i];
+ for(let j=0;j<2;j++){let e=by('joint'+j);e.value=manual[i*2+j];e.update()}
+ dirty=true
+}
+function update(){
+ let ms=Math.floor(time*10),z=n=>String(n).padStart(2,'0');$('#timer').textContent=z(Math.floor(ms/600))+':'+z(Math.floor(ms/10)%60)+'.'+ms%10;
+ let r=$('#seek');r.value=(time/params.cycle%1)*1000;fill(r);
+ let feet=motion?motion.clearance:tags.map((_,i)=>joints(i).foot[2]),ground=motion?0:Math.min(...feet);
+ tags.forEach((_,i)=>{let cells=$('#joints').rows[i].cells,air=feet[i]>ground+.03;
+ cells[1].textContent=Math.round(angles[i*2])+'°';cells[2].textContent=Math.round(angles[i*2+1])+'°';let s=cells[3].firstChild;s.classList.toggle('air',air);s.textContent=air?'들림':'접지'})
+}
+function init(){
+ $('#joints').innerHTML=tags.map((t,i)=>'<tr><td><span class="legtag">'+t+'</span> '+names[i]+'</td><td></td><td></td><td><span class="status"></span></td></tr>').join('');
+ options('#gaits',i=>{gait=i;$('#gaitDesc').textContent=['대각선 두 다리 교대','한 번에 한 다리','제자리 발 들기'][i];$('#stride').disabled=i===2;reset()});
+ initDrive();
+ $$('nav button').forEach((e,i)=>e.onclick=()=>setTab(i));
+ for(let [id,label,min,max,step,unit] of [['cycle','보행 주기',.8,4,.1,' 초'],['stride','좌우 회전각',1,30,1,'°'],['lift','다리 들기',1,45,1,'°']])range($('#walkParams'),id,label,params[id],min,max,step,unit,n=>{if(id==='cycle')time*=n/params.cycle;params[id]=n;if(time&&!motion&&!sending)angles=poseAt(time)});
+ $('#defaults').onclick=()=>{for(let id in params){by(id).value=by(id).defaultValue;by(id).oninput()}reset()};
+ $('#manual').innerHTML='<section><div class="spread"><h3>다리 선택</h3><b id="legName"></b></div><div class="choices" id="legSelect">'+tags.map(t=>'<button>'+t+'</button>').join('')+'</div></section><section id="sliders"><h3>관절별 각도</h3></section><section><button id="home">전체 중립으로 복귀</button><p>1축은 90°보다 클수록 전·후방으로 벌어집니다. 2축은 90°일 때 수직이며 값이 커지면 바깥으로 들립니다. 실제 장착 방향은 USB 설정에서 반전할 수 있습니다.</p></section>';
+ options('#legSelect',pickLeg);
+ for(let j=0;j<2;j++)range($('#sliders'),'joint'+j,j?'2축 · 상하':'1축 · 좌우',90,0,180,1,'°',n=>{angles[2*sel+j]=manual[2*sel+j]=n});
+ $('#home').onclick=reset;
+ $('#geometry').innerHTML='<section id="dims"><h3>기체 치수</h3><p>길이 단위는 cm입니다. 중립 자세의 바닥에서 보드 상단까지를 전체 높이로 둡니다.</p></section><section><button id="geoReset">입력 치수 복원</button><p>속이 빈 몸통의 벽 두께는 2.4 mm, 첫 구간은 좌우 방향에서 앞뒤로 65° 벌어진 것으로 가정했습니다. 고정 내각은 위에서 본 값입니다.</p></section>';
+ let original={...geo};
+ Object.keys(geo).forEach((k,i)=>{
+ let el=document.createElement('label');el.className='field';el.innerHTML='<span>'+['몸통 가로','몸통 세로','몸통 높이','첫 구간','두 번째 구간','발 길이','고정 내각 (°)','전체 높이','시작 각도 (°)'][i]+'</span><input type="number" step="0.1" min="'+[3,3,2,6,6,3,90,9,30][i]+'" max="'+[15,15,12,18,18,12,180,27,85][i]+'" value="'+geo[k]+'">';
+ $('#dims').append(el);let input=el.lastChild;input.onchange=()=>{geo[k]=clamp(+input.value,+input.min,+input.max);geo.height=Math.max(geo.height,geo.c+5.8,geo.h+1.5);input.value=geo[k];$$("#dims input")[7].value=geo.height;dirty=true}
+ });
+ $('#geoReset').onclick=()=>{geo={...original};$$('#dims input').forEach((e,i)=>e.value=Object.values(geo)[i]);dirty=true};
+ $('#play').onclick=toggle;$('#reset').onclick=()=>{reset();disarm()};
+ $('#seek').oninput=e=>{stopDrive();play(false);if(mode!==0)setTab(0);time=+e.target.value*.00099999*params.cycle;angles=poseAt(time);dirty=true};
+ 
+ $('#help').onclick=()=>{stopDrive();disarm();play(false);dialog('사용 안내','<section><h3>모델 관찰</h3><p>드래그로 회전하고 휠로 확대하세요. FL·FR은 앞다리, RL·RR은 뒷다리입니다. 이름표를 누르면 해당 관절을 조절할 수 있습니다. +Y가 정면이며 격자 한 칸은 2.5 cm입니다.</p><h3>실시간 조종</h3><p>보행 제어 탭에서 WASD, 방향키 또는 화면 버튼을 누르고 계세요. W와 A를 같이 누르면 전진하며 왼쪽으로 돕니다. 제자리 모드에서는 방향과 관계없이 발을 번갈아 듭니다. 시뮬레이션에서는 키를 떼면 발을 내려놓고 중립 자세로 돌아갑니다. 스페이스바나 정지 버튼을 누르면 즉시 멈춥니다. 화면 버튼 두 개를 동시에 터치해도 복합 조종이 됩니다. USB 조종 중에 키를 놓으면 1축을 그 자리에 두고 2축으로 발만 내립니다. Esc를 누르면 PWM 출력을 끕니다. 30초간 조작하지 않아도 PWM 출력이 꺼지며, 다시 움직이려면 실물 제어를 켜야 합니다. 보관 시에는 배터리 전원을 분리하세요.</p><h3>반복 재생</h3><p>마지막으로 사용한 방향으로 계속 움직이려면 하단 재생 버튼을 누르세요. 시간 막대를 움직여 한 주기 안에서 자세를 살펴볼 수 있습니다. 정지 후 초기화하면 중립으로 돌아옵니다.</p><p>실시간 시뮬레이션에서는 발이 지면에 닿은 위치를 기준으로 관절 각도를 계산하고 몸통 기울기와 다리 장착부 높이를 보정합니다. 관절이 움직일 수 있는 범위를 넘으면 발이 조금 미끄러질 수 있습니다. USB로 전진하거나 후진할 때는 발을 들면서 1축을 바로 움직입니다. A 또는 D만 눌러 회전할 때는 발을 먼저 든 뒤, 지지하는 발로 바닥을 밀면서 들린 발을 옮깁니다. 트로트는 대각선 두 발씩, 크롤은 한 발씩 교대합니다. 회전이 끝날 때까지 키를 누르고 계세요. USB 제어와 반복 재생의 이동량은 접지한 발끝의 움직임으로 추정합니다. 무게, 마찰, 관성, 넘어짐, 충돌과 토크는 계산하지 않습니다. 기본 7 cm 다리의 수직 자세 기준 발끝 상승량은 7 × (1 − cos θ)입니다. 전체 높이는 서보와 몸통이 들어갈 최소 높이로 보정됩니다.</p><h3>실물 시험</h3><p>USB 연결에서 연결용 스케치를 받아 먼저 Arduino IDE로 업로드하세요. 채널을 한 개씩 확인한 뒤 웹 자세를 전송할 수 있습니다. Esc는 전송을 중단합니다. 실제 전원을 끄는 스위치를 별도로 준비하세요.</p></section>')}
+ initCode();initUSB();
+ let last=performance.now();
+ function frame(now){
+ let dt=Math.max(0,Math.min((now-last)/1000,.1))*Number($('#speed').value);last=now;
+ if(playing&&!sending){if(codeActive)tickCode(dt);else advance(dt);dirty=true}
+ if(dirty){dirty=false;update();render()}
+ requestAnimationFrame(frame)
+ }
+ requestAnimationFrame(frame)
+}
+
+
+const examples=[`// 대각선으로 마주 보는 다리를 번갈아 듭니다.
+void setup() {
+  home();
+  delay(500);
+}
+
+void loop() {
+  for (int i = 0; i < 72; i++) {
+    float a = i * PI / 36.0;
+    float x = 10 * cos(a);
+    float y = 22 * sin(a);
+    joint(FL, 1, 90 - x);
+    joint(FR, 1, 90 + x);
+    joint(RL, 1, 90 - x);
+    joint(RR, 1, 90 + x);
+    joint(FL, 2, 90 + max(0.0, y));
+    joint(RR, 2, 90 + max(0.0, y));
+    joint(FR, 2, 90 + max(0.0, -y));
+    joint(RL, 2, 90 + max(0.0, -y));
+    delay(30);
+  }
+}`,`void setup() {
+  home();
+  delay(500);
+}
+
+void loop() {
+  joint(FL, 2, 115);
+  delay(450);
+  for (int i = 0; i < 3; i++) {
+    joint(FL, 1, 102);
+    delay(400);
+    joint(FL, 1, 78);
+    delay(400);
+  }
+  home();
+  delay(1000);
+}`,`void setup() {
+  home();
+}
+
+void loop() {
+  for (int i = 0; i < 100; i++) {
+    float a = 12 * sin(2 * PI * i / 100);
+    joint(FL, 1, 90 + a);
+    joint(FR, 1, 90 - a);
+    joint(RL, 1, 90 - a);
+    joint(RR, 1, 90 + a);
+    delay(25);
+  }
+}`];
+let runner=null,codeActive=false,waitUntil=0,goal=Array(8).fill(90);
+function log(s){$('#log').textContent=s}
+function parseSketch(src){
+ let re=/\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/|\d+(?:\.\d*)?|Serial\.println|[a-zA-Z_]\w*|\+\+|--|[+\-*/<>=!]=|&&|\|\||./g;
+ let tokens=[...src.matchAll(re)].filter(m=>!/^\s|^\/[/\*]/.test(m[0])),i=0;
+ if(tokens.length>5000)throw Error('코드가 너무 깁니다.');
+ const peek=()=>tokens[i]?.[0],err=s=>{throw Error(src.slice(0,tokens[i]?.index??src.length).split('\n').length+'행 · '+s)},eat=x=>{if(peek()===x){i++;return true}return false},need=x=>{if(!eat(x))err(x+' 필요')},name=()=>{if(!/^[a-zA-Z_]/.test(peek()||''))err('이름이 필요합니다.');return tokens[i++][0]};
+ const prec={'||':1,'&&':2,'==':3,'!=':3,'<':4,'>':4,'<=':4,'>=':4,'+':5,'-':5,'*':6,'/':6,'%':6};
+ const ops={'+':(a,b)=>a+b,'-':(a,b)=>a-b,'*':(a,b)=>a*b,'/':(a,b)=>a/b,'%':(a,b)=>a%b,'<':(a,b)=>a<b,'>':(a,b)=>a>b,'<=':(a,b)=>a<=b,'>=':(a,b)=>a>=b,'==':(a,b)=>a===b,'!=':(a,b)=>a!==b,'&&':(a,b)=>a&&b,'||':(a,b)=>a||b};
+ let env=Object.assign(Object.create(null),{FL:0,FR:1,RL:2,RR:3,PI:Math.PI,true:1,false:0}),types=Object.create(null);
+ function get(k){if(!(k in env))throw Error('정의되지 않은 변수 '+k);return env[k]}
+ function assign(k,val){if(!Number.isFinite(+val))throw Error('숫자를 확인하세요.');env[k]=types[k]==='int'?Math.trunc(val):+val}
+ const math={sin,cos,abs:Math.abs,min:Math.min,max:Math.max,round:Math.round,sqrt:Math.sqrt,millis:()=>Math.floor(time*1000)};
+ function args(){let a=[];need('(');if(!eat(')')){do{a.push(expr())}while(eat(','));need(')')}return a}
+ function expr(min=1){
+ let f,t=peek();
+ if(eat('(')){f=expr();need(')')}
+ else if(eat('-')){let x=expr(7);f=()=>-x()}
+ else if(eat('!')){let x=expr(7);f=()=>+!x()}
+ else if(/^\d/.test(t||'')){i++;f=()=>+t}
+ else {let k=name();if(peek()==='('){if(!Object.hasOwn(math,k))err('미지원 함수 '+k);let a=args();f=()=>math[k](...a.map(g=>g()))}else f=()=>get(k)}
+ while(Object.hasOwn(prec,peek())&&prec[peek()]>=min){let op=tokens[i++][0],a=f,b=expr(prec[op]+1);f=()=>+ops[op](a(),b())}
+ return f
+ }
+ function small(){
+ eat('const');let type=['int','float','bool','long','double'].includes(peek())?tokens[i++][0]:null;
+ let k=name();
+ if(type){let f=eat('=')?expr():()=>0;return function*(){types[k]=type;assign(k,f())}}
+ if(peek()==='('){
+ let a=args(),arity={home:0,joint:3,delay:1,'Serial.println':1};
+ if(!Object.hasOwn(arity,k)||arity[k]!==a.length)err('함수와 인수 확인 · '+k);
+ return function*(){let [l,j,v]=a.map(g=>g());if(k==='home')goal.fill(90);
+ else if(k==='joint'){if(![0,1,2,3].includes(l)||![1,2].includes(j)||!(v>=0&&v<=180))throw Error('joint의 다리, 축 또는 각도 오류');goal[l*2+j-1]=v}
+ else if(k==='delay'){if(!(l>=0&&l<=3600000))throw Error('delay 값 오류');yield l}
+ else log(String(l))}
+ }
+ let op=peek();if(!['=','+=','-=','*=','/=','++','--'].includes(op))err('대입 연산자가 필요합니다.');i++;
+ let f=['++','--'].includes(op)?()=>1:expr();
+ return function*(){let n=get(k);assign(k,op==='='?f():ops[op[0]](n,f()))}
+ }
+ function block(){
+ if(eat('{')){let a=[];while(!eat('}'))a.push(block());return function*(){for(let s of a)yield* s()}}
+ if(eat('if')){need('(');let test=expr();need(')');let yes=block(),no=eat('else')?block():null;return function*(){if(test())yield* yes();else if(no)yield* no()}}
+ if(peek()==='for'||peek()==='while'){
+ let loop=tokens[i++][0]==='for';need('(');let start,next;if(loop){start=small();need(';')}let test=expr();if(loop){need(';');next=small()}need(')');if(peek()!=='{')err('반복문 본문을 중괄호로 감싸 주세요.');let body=block();
+ return function*(){if(start)yield* start();while(test()){yield 0;yield* body();if(next)yield* next()}}
+ }
+ let s=small();need(';');return s
+ }
+ let global=[],func=Object.create(null);
+ while(peek()){if(eat('void')){let n=name();if(!['setup','loop'].includes(n)||func[n])err('setup과 loop를 한 번씩 정의해 주세요.');need('(');need(')');func[n]=block()}else{global.push(small());need(';')}}
+ if(!func.setup||!func.loop)err('setup 또는 loop가 없습니다.');
+ return (function*(){for(let s of global)yield* s();yield* func.setup();while(true){yield 0;yield* func.loop()}})()
+}
+function runCode(){
+ reset();disarm();time=waitUntil=0;goal.fill(90);
+ try{runner=parseSketch($('#source').value);codeActive=true;play(true);log('시뮬레이션 실행 중 · USB 출력 없음')}catch(e){log(e.message)}
+}
+function tickCode(dt){
+ try{
+ let end=time+dt,limit=3000;
+ while(time<end){
+ while(waitUntil<=time+1e-8){if(--limit<=0)throw Error('반복문에 delay를 넣어 주세요.');waitUntil+=runner.next().value/1000}
+ let d=Math.min(end,waitUntil)-time;
+ angles=angles.map((x,i)=>x+clamp(goal[i]-x,-100*d,100*d));time+=d
+ }
+ }catch(e){reset();log(e.message)}
+}
+function save(name,data){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+function standalone(src){
+ parseSketch(src);
+ let code=src.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g,' ').replace(/\bsetup\s*\(/g,'userSetup(').replace(/\bloop\s*\(/g,'userLoop(').replace(/\bdelay\s*\(/g,'waitRobot(').replace(/\b(for|while)\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*\{/g,'$1 ($2) { if (!running) return; serviceRobot();');
+ if((code.match(/\b(?:for|while)\s*\(/g)||[]).length!==(code.match(/if \(!running\) return; serviceRobot/g)||[]).length)throw Error('반복 조건을 단순하게 정리해 주세요.');
+ return driver+standaloneBase.replace('CHANNELS',cfg.ch.join(',')).replace('DIRECTIONS',cfg.sign.join(',')).replace('TRIMS',cfg.trim.join(','))+code+'\n'
+}
+function initCode(){
+ let source=$('#source');source.value=examples[0];
+ try{source.value=localStorage.getItem('quadSketch')||source.value}catch{}
+ source.oninput=()=>{try{localStorage.setItem('quadSketch',source.value)}catch{};if(codeActive){reset();log('편집한 코드를 다시 실행하세요.')}};
+ source.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();source.setRangeText('  ',source.selectionStart,source.selectionEnd,'end');source.oninput()}};
+ function openCode(on){disarm();reset();setTab(0);$('#control').hidden=on;$('#editor').hidden=!on;$('main').classList.toggle('codeMode',on);$('#seek').disabled=on;$('#codeBtn').classList.toggle('sel',on);dirty=true}
+ $('#codeBtn').onclick=()=>openCode($('#editor').hidden);$('#closeCode').onclick=()=>openCode(false);
+ $('#examples').onchange=e=>{reset();source.value=examples[e.target.selectedIndex];source.oninput();log('예제를 불러왔습니다.')};
+ $('#run').onclick=runCode;$('#stopCode').onclick=()=>{reset();log('실행을 멈췄습니다.')};
+ $('#export').onclick=()=>{if(!configured()){log('USB 설정에서 8개 채널을 먼저 지정하세요.');usbDialog();return}
+ try{save('QuadRoutine.ino',standalone(source.value));log('Arduino IDE로 업로드 후 시리얼 모니터에서 RUN을 전송하세요.')}catch(e){log(e.message)}}
+}
+
+
+const driver="// QuadLab | Mega 2560 + PCA9685 | TD-7120MG | 115200 baud\n// Secure the body. Power servos separately, with a common ground.\n// PWM OFF is not a power disconnect. Keep a physical cutoff within reach.\n#include <Wire.h>\n#include <avr/sleep.h>\nconst uint8_t PCA = 0x40;\nbool healthy = false;\nbool sleeping = false;\nbool regWrite(uint8_t r, uint8_t v) {\n  Wire.beginTransmission(PCA);\n  Wire.write(r);\n  Wire.write(v);\n  return Wire.endTransmission() == 0;\n}\nvoid off() {\n  // Clear every channel before stopping the oscillator. V+ remains live.\n  if (!regWrite(0xFD, 0x10) || !regWrite(0x00, 0x30)) {\n    healthy = false;\n    return;\n  }\n  sleeping = true;\n}\nvoid initBoard() {\n  Serial.begin(115200);\n  Wire.begin();\n  Wire.setWireTimeout(5000, true);\n  healthy = regWrite(0xFD,0x10) && regWrite(0x00,0x30) &&\n            regWrite(0xFE,121) && regWrite(0x01,0x04) && regWrite(0x00,0x20);\n  delay(1);\n  off();\n}\nbool pulse(uint8_t ch, int angle) {\n  if(!healthy || ch>15 || angle<0 || angle>180) return false;\n  if(sleeping) {\n    if(!regWrite(0x00,0x20)) {\n      healthy=false;\n      off();\n      return false;\n    }\n    delay(1); // oscillator startup, 500 us maximum\n    sleeping=false;\n  }\n  const long us = 500 + (2000L * angle + 90) / 180;\n  const int ticks = (us * 4096L + 10000) / 20000;\n  Wire.beginTransmission(PCA);\n  Wire.write(0x06+4*ch);\n  Wire.write(0);\n  Wire.write(0);\n  Wire.write(ticks & 255);\n  Wire.write(ticks >> 8);\n  if(Wire.endTransmission()!=0) {\n    healthy=false;\n    off();\n    Serial.println(F(\"ERR I2C\"));\n    return false;\n  }\n  return true;\n}\n",bridge="// USB bridge. P (pose) and G (gait) carry 16 absolute angles, -1 = unused.\n// A channel mask is fixed when armed. No automatic restart.\nchar buf[104];\nuint8_t used=0;\nbool overflowed=false, armed=false, testing=false;\nunsigned long lastFrame=0,lastTick=0,lastChange=0;\nconst unsigned long IDLE_MS=35000UL;\nint target[16], current[16];\nuint16_t mask=0;\n// T ch angle: neutral, one excursion, neutral, off.\n// SWEEP ch amplitude: one positive and one negative excursion.\n// The board finishes each test locally. STOP remains available at every tick.\nint testChannel=0, testAngle=90, testGoal=90, testAlternate=90;\nunsigned long phaseStart=0;\nuint8_t phase=0;\nvoid haltPWM() {\n  armed=testing=false;\n  off();\n  Serial.println(healthy ? F(\"OFF\") : F(\"ERR I2C\"));\n}\nbool integerToken(int &out) {\n  char *t=strtok(NULL,\" \");\n  if(!t || strlen(t)>4) return false;\n  char *end;\n  long n=strtol(t,&end,10);\n  if(*end || end==t || n<-1 || n>9999) return false;\n  out=n;\n  return true;\n}\nvoid runTest() {\n  const unsigned long now=millis();\n  if(now-lastFrame>=3600 || (testGoal==90 && phase==0 && now-lastFrame>=900)) {\n    haltPWM();\n    return;\n  }\n  if(now-lastTick<20) return;\n  lastTick=now;\n  if(phase==0) {\n    if(testGoal==90 || now-phaseStart<160) return;\n    phase=1;\n  }\n  if(phase==2) {\n    if(now-phaseStart<500) return;\n    testGoal=testAlternate;\n    testAlternate=90;\n    phase=1;\n  }\n  if(phase==3) {\n    if(now-phaseStart>=180) haltPWM();\n    return;\n  }\n  testAngle+=(testAngle<testGoal ? 1 : -1);\n  if(!pulse(testChannel,testAngle)) { haltPWM(); return; }\n  if(testAngle==testGoal) {\n    phaseStart=now;\n    phase=testAngle==90 ? 3 : 2;\n    if(phase==3) Serial.println(F(\"CENTER\"));\n    else Serial.println(testAngle>90 ? F(\"HIGH\") : F(\"LOW\"));\n  }\n}\nvoid command() {\n  if(!strcmp(buf,\"STOP\")) { haltPWM(); return; }\n  if(!strcmp(buf,\"Q?\")) { Serial.println(healthy ? F(\"QUADLAB4\") : F(\"ERR I2C\")); return; }\n  if(!healthy) { haltPWM(); return; }\n  char *cmd=strtok(buf,\" \");\n  int a,b;\n  if(!cmd) return;\n  const bool both=!strcmp(cmd,\"SWEEP\");\n  if(testing) { haltPWM(); return; }\n  if((!strcmp(cmd,\"T\") || both) && !armed && integerToken(a) && integerToken(b) &&\n     !strtok(NULL,\" \") && a>=0 && a<16) {\n    int delta=both ? b : b-90;\n    int span=delta<0 ? -delta : delta;\n    if((both && delta<=0) || !(span==0 || span==3 || span==5 || span==10 || span==20)) {\n      haltPWM(); return;\n    }\n    off();\n    if(!healthy || !pulse(a,90)) { haltPWM(); return; }\n    testChannel=a;\n    testAngle=90;\n    testGoal=90+delta;\n    testAlternate=both ? 90-delta : 90;\n    phase=0;\n    testing=true;\n    phaseStart=lastTick=lastFrame=millis();\n    Serial.println(F(\"TEST\"));\n    return;\n  }\n  if(!strcmp(cmd,\"ARM\") && !armed) {\n    off();\n    mask=0;\n    for(int i=0;i<8;i++) {\n      if(!integerToken(a)||a<0||a>15||(mask&(1U<<a))) { haltPWM(); return; }\n      mask|=1U<<a;\n      current[a]=target[a]=90;\n    }\n    if(strtok(NULL,\" \") || !healthy) { haltPWM(); return; }\n    testing=false;\n    armed=true;\n    lastChange=lastFrame=millis();\n    Serial.println(F(\"ARMED\"));\n    return;\n  }\n  const bool gaitPacket=!strcmp(cmd,\"G\");\n  if((gaitPacket || !strcmp(cmd,\"P\")) && armed) {\n    const int span=gaitPacket ? 40 : 30;\n    bool changed=false;\n    for(int i=0;i<16;i++) {\n      if(!integerToken(a)||((mask&(1U<<i)) ? (a<90-span||a>90+span) : a!=-1)) { haltPWM(); return; }\n      if((mask&(1U<<i)) && target[i]!=a) changed=true;\n      target[i]=a;\n    }\n    if(strtok(NULL,\" \")) { haltPWM(); return; }\n    lastFrame=millis();\n    if(changed) lastChange=lastFrame;\n    Serial.println(F(\"OK\"));\n    return;\n  }\n  haltPWM();\n}\nvoid setup() {\n  initBoard();\n  set_sleep_mode(SLEEP_MODE_IDLE); // retain the UART and timer interrupts\n}\nvoid loop() {\n  if(testing) runTest();\n  if(armed && (millis()-lastFrame>=400 || millis()-lastChange>=IDLE_MS)) haltPWM();\n  if(!healthy && millis()-lastTick>=100) { lastTick=millis(); off(); }\n  if(armed && millis()-lastTick>=20) {\n    lastTick=millis();\n    for(int i=0;i<16;i++) if(mask&(1U<<i)) {\n      current[i]+=constrain(target[i]-current[i],-2,2);\n      if(!pulse(i,current[i])) { haltPWM(); break; }\n    }\n  }\n  if(Serial.available()) {\n    char c=Serial.read();\n    if(c=='\\n') {\n      buf[used]=0;\n      if(!overflowed) command(); else haltPWM();\n      used=0;\n      overflowed=false;\n    } else if(c!='\\r') {\n      if(used<sizeof(buf)-1 && c>=32 && c<127) buf[used++]=c;\n      else overflowed=true;\n    }\n  } else if(!armed && !testing && healthy && sleeping) {\n    sleep_mode();\n  }\n}\n",standaloneBase="// Standalone: 115200 baud, newline. RUN to start, STOP to turn off.\n// Upload the USB bridge again for web control. Use only with verified linkage.\nconst byte FL=0,FR=1,RL=2,RR=3;\nconst byte chan[8]={CHANNELS};\nconst int8_t direction[8]={DIRECTIONS};\nconst int8_t trim[8]={TRIMS};\nbool running=false;\nint desired[8],actual[8];\nunsigned long tick=0;\nvoid stopOutput(){\n  running=false;\n  off();\n}\nvoid joint(int leg,int axis,float angle){\n  if(!running || leg<0 || leg>3 || axis<1 || axis>2 || !(angle>=0 && angle<=180)) { stopOutput(); return; }\n  int i=2*leg+axis-1;\n  int value=90+trim[i]+direction[i]*(int(round(angle))-90);\n  desired[i]=constrain(value,60,120);\n}\nvoid home(){for(int i=0;i<4;i++){joint(i,1,90);joint(i,2,90);}}\nvoid serviceRobot(){\n  if(Serial.available()){stopOutput();return;}\n  if(running && millis()-tick>=20){\n    tick=millis();\n    for(int i=0;i<8;i++){\n      actual[i]+=constrain(desired[i]-actual[i],-2,2);\n      if(!pulse(chan[i],actual[i])) {stopOutput();return;}\n    }\n  }\n}\nvoid waitRobot(long duration){\n  unsigned long t0=millis();\n  while(running && duration>0 && millis()-t0<(unsigned long)duration){\n    serviceRobot();\n    delay(1);\n  }\n}\nvoid userSetup();\nvoid userLoop();\nvoid setup(){\n  initBoard();\n  Serial.setTimeout(200);\n  Serial.println(healthy ? F(\"Ready: RUN + newline\") : F(\"I2C ERROR\"));\n}\nvoid loop(){\n  if(!healthy){off();delay(100);return;}\n  if(!running){\n    if(Serial.available()){\n      String cmd=Serial.readStringUntil('\\n');\n      cmd.trim();\n      if(cmd==\"RUN\"){\n        running=true;\n        for(int i=0;i<8;i++)actual[i]=90;\n        home();\n        waitRobot(500);\n        if(running)userSetup();\n      }\n    }\n    return;\n  }\n  serviceRobot();\n  if(running)userLoop();\n  if(!running)Serial.println(F(\"OFF\"));\n}\n// Editable robot routine\n\n";
+// Logical +lift is outward. This robot's four outer servos use the opposite polarity.
+function loadCalibration(){
+ const defaults={ch:Array(8).fill(-1),sign:[1,-1,1,-1,1,-1,1,-1],trim:Array(8).fill(0),liftVersion:1};
+ let c;
+ try{c=JSON.parse(localStorage.getItem('quadlab1'))}catch{return defaults}
+ if(!c||!['ch','sign','trim'].every((k,i)=>Array.isArray(c[k])&&c[k].length===8&&
+    c[k].every(n=>Number.isInteger(n)&&[n>=-1&&n<16,Math.abs(n)===1,Math.abs(n)<=15][i])))return defaults;
+ // Correct old profiles once, by joint index, regardless of the PCA9685 channel order.
+ if(c.liftVersion==null){
+  for(let j=1;j<8;j+=2)c.sign[j]*=-1;
+  c.liftVersion=1;
+  try{localStorage.setItem('quadlab1',JSON.stringify(c))}catch{/* keep the correction in memory */}
+ }
+ return c
+}
+let cfg=loadCalibration();
+let port=null,reader,writer,linked=false,sending=false,pending=false,lastAck=0,testCh=0,closing=false,busy=false,connectTimeout,testActive=false;
+const idleMs=30000;
+let lastControl=0,gaitSpan=30,readyAt=0,settleUntil=0;
+function touchControls(){if(sending)lastControl=performance.now()}
+function dialog(title,html){$('#title').textContent=title;$('#content').innerHTML=html;$('#modal').showModal()}
+function configured(){return !cfg.ch.includes(-1)&&new Set(cfg.ch).size===8}
+function status(s){if(by('status'))by('status').textContent=s}
+function setUSB(){
+ if(!sending){servoPlan=null;if($('#editor').hidden)$('#seek').disabled=false}
+ else $('#seek').disabled=true;
+ $('#usb').innerHTML=icon('usb')+(sending||pending?'출력 중단':port?'USB 설정':'USB 연결');
+ $('#usb').className=sending||pending?'danger':'dark';
+ $('#usbState').textContent=sending?'실물 전송 중':linked?'보드 연결됨':port?'응답 대기':'';
+ if(by('connect')){by('connect').textContent=port?'연결 해제':'포트 선택';updatePanel()}
+}
+async function write(s){
+ if(!writer)return;
+ try{await writer.write(new TextEncoder().encode(s+'\n'))}catch{sending=pending=false;clearTest();linked=modern=false;stopDrive();setUSB();status('USB 전송 오류 · 전원을 확인하세요.')}
+}
+function disarm(){
+ if(sending)play(false);
+ if(live||held.size){held.clear();live=false;motion=null;forward=steer=0;angles.fill(90);play(false)}
+ if(pending||sending||testActive){
+  sending=pending=false;clearTest();stopPending=true;write('STOP');setUSB();status('PWM 중단 요청');
+  testTimer=setTimeout(()=>{if(stopPending){clearTest();linked=modern=false;setUSB();status('출력 중단 응답 없음 · 전원을 확인한 뒤 다시 연결하세요.')}},1200)
+ }
+}
+async function disconnect(){
+ if(closing)return;closing=true;clearTimeout(connectTimeout);
+ sending=pending=false;clearTest();modern=false;stopDrive();
+ if(linked)await write('STOP');linked=false;
+ try{await reader?.cancel()}catch{}
+ try{writer?.releaseLock()}catch{}
+ try{reader?.releaseLock()}catch{}
+ try{await port?.close()}catch{}
+ port=reader=writer=null;closing=false;setUSB();status('연결 해제됨')
+}
+function received(s){
+ if(/^QUADLAB[1234]$/.test(s)){
+  gaitSpan=s==='QUADLAB4'?40:30;
+  modern=s!=='QUADLAB1';linked=true;clearTimeout(connectTimeout);status('QuadLab 보드 연결 완료 · PWM 대기')
+ }
+ if(testActive&&by('testReadout')&&['TEST','HIGH','LOW','CENTER'].includes(s)){
+  const target=90+(testSide===0?-1:1)*(modern?testSpan:3);
+  $('#testReadout').textContent={
+   TEST:testSide===1?'중립 90° 명령 전송 중':modern?'90°에서 '+target+'°로 이동 명령 전송 중':target+'° 시험 중',
+   HIGH:(90+testSpan)+'° 명령 유지 중',LOW:(90-testSpan)+'° 명령 유지 중',CENTER:'중립 90° 복귀 명령 전송 중'
+  }[s]
+ }
+ if(s==='OFF'){
+  const done=testActive&&!stopPending;
+  if(sending){play(false);toast('보드에서 PWM 출력을 중단했습니다.')}
+  sending=pending=false;clearTest();stopDrive();
+  status(done?chText(testCh)+' 시험 종료 · PWM 꺼짐':'PWM 꺼짐')
+ }
+ if(s==='ARMED'&&pending&&$('#modal').open){
+  lastControl=lastAck=performance.now();readyAt=lastAck+450;
+  sending=true;pending=false;$('#modal').close();toast('실물 제어 켜짐 · 30초 미조작 시 PWM 중단 · Esc로 즉시 중단')
+ }
+ if(s==='OK'){lastAck=performance.now();return}
+ if(s.startsWith('ERR')){linked=modern=false;sending=pending=false;clearTest();stopDrive();status('PCA9685 통신 오류 · 전원, 0x40, SDA/SCL을 확인하세요.');toast('I²C 오류 · 서보 전원을 확인하세요.')}
+ setUSB()
+}
+async function connect(){
+ if(port)return disconnect();
+ if(!navigator.serial){status('Web Serial을 사용할 수 없습니다. 내려받은 HTML을 PC용 Chrome 또는 Edge에서 열어 주세요.');return}
+ try{
+ port=await navigator.serial.requestPort();await port.open({baudRate:115200});writer=port.writable.getWriter();reader=port.readable.getReader();setUSB();status('보드 시작 대기 중…');
+ let session=port;setTimeout(()=>{if(port===session&&!closing)write('Q?')},2400);
+ connectTimeout=setTimeout(()=>{if(!linked&&port===session)status('응답이 없습니다. 연결용 스케치와 포트를 확인한 후 다시 연결하세요.')},5500);
+ let decoder=new TextDecoder(),buf='';
+ while(session===port&&reader){let {done,value}=await reader.read();if(done)break;buf+=decoder.decode(value,{stream:true});let lines=buf.split('\n');buf=lines.pop().slice(-96);lines.forEach(s=>received(s.trim()))}
+ if(!closing)await disconnect()
+ }catch(e){if(!closing){await disconnect();status(e.name==='NotFoundError'?'포트 선택을 취소했습니다.':'연결 실패 · IDE 시리얼 모니터를 닫고 포트 권한을 확인하세요. '+e.message)}}
+}
+function packet(){
+ // Older boards reject G packets. Keep manual poses on the original P limits.
+ const wide=gaitSpan===40&&mode===0&&$('#editor').hidden;
+ const span=wide?gaitSpan:30,a=Array(16).fill(-1);
+ cfg.ch.forEach((c,i)=>a[c]=clamp(90+cfg.trim[i]+cfg.sign[i]*(Math.round(angles[i])-90),90-span,90+span));
+ return (wide?'G ':'P ')+a.join(' ')
+}
+function persist(){try{localStorage.setItem('quadlab1',JSON.stringify(cfg))}catch{status('이 브라우저는 설정 저장을 허용하지 않습니다.')}setUSB()}
+let testSpan=5,modern=false,testSide=null,testTimer,latestEdit=null,stopPending=false;
+const jointText=i=>tags[i>>1]+' · '+(i%2+1)+'축', chText=n=>'CH '+String(n).padStart(2,'0');
+function updatePanel(){
+ if(!by('channels'))return;
+ const blocked=testActive||stopPending||pending,amp=linked&&!modern?3:testSpan;
+ const pos=cfg.ch.indexOf(testCh);
+ const outer=pos>=0&&pos%2===1;
+ $('#chosen').textContent=chText(testCh)+'  ·  '+(pos<0?'미지정':jointText(pos));
+ $('#mapped').textContent=cfg.ch.filter(c=>c>=0).length+' / 8';
+ $('#upgrade').hidden=!linked||gaitSpan===40;
+ $('#stopTest').disabled=!testActive;
+ $('#stopTest').classList.toggle('danger',testActive);
+ $('#safe').disabled=blocked;
+ $('#arm').disabled=!linked||!configured()||!$('#safe').checked||!$('#editor').hidden||blocked;
+ $('#calib').inert=blocked;
+ $('#quickUndo').disabled=blocked||!latestEdit;
+ $('#armHelp').textContent=!$('#editor').hidden?'코드 편집기를 닫으면 실시간 제어가 가능합니다.':!configured()?'여덟 관절의 채널을 모두 지정한 뒤 전체 제어를 시작할 수 있습니다.':!linked?'포트를 연결하면 실물 제어를 시작할 수 있습니다.':!$('#safe').checked?'상단의 전원과 지지대 확인란에 체크하세요.':'중립에서 시작합니다. WASD로 조종하고 Esc로 PWM 출력을 끄세요.';
+ const lifts=tags.map((_,i)=>servoLift(i)),stride=servoStride();
+ $('#liftInfo').textContent=linked?'1축 최대 회전각 ±'+stride+'° · 2축 발 들기 · '+tags.map((tag,i)=>tag+' '+lifts[i]+'°').join(' / ')+(stride<params.stride||Math.min(...lifts)<params.lift?' · 중립 보정과 보드 제한을 반영했습니다.':''):'보드를 연결하면 보정값을 반영한 보행 각도가 표시됩니다.';
+ $$('#channels button').forEach((btn,c)=>{
+  let i=cfg.ch.indexOf(c);
+  btn.disabled=blocked;
+  btn.classList.toggle('done',i>=0);
+  btn.classList.toggle('sel',c===testCh);
+  btn.setAttribute('aria-pressed',String(c===testCh));
+  btn.lastChild.textContent=i<0?'—':tags[i>>1]+'·'+(i%2+1);
+  btn.title=chText(c)+' · '+(i<0?'미지정':names[i>>1]+' '+(i%2+1)+'축')
+ });
+ $$('#spans button').forEach((b,i)=>{
+  b.disabled=blocked||linked&&!modern;
+  b.classList.toggle('sel',[5,10,20][i]===amp)
+ });
+ $('#spans').hidden=linked&&!modern;
+ $$('.try button').forEach((b,i)=>{
+  b.disabled=blocked||!linked||!$('#safe').checked||(!modern&&i===3);
+  b.classList.toggle('testing',testActive&&testSide===i);
+  b.firstChild.textContent=[(90-amp)+'°','90°',(90+amp)+'°','왕복'][i];
+  const lifting=outer&&i===(cfg.sign[pos]<0?0:2);
+  b.lastChild.textContent=lifting?'발 들기 방향':['−'+amp+'°','중립','+'+amp+'°','한 번'][i]
+ });
+ $$('#jointKeys button').forEach((b,i)=>{
+  b.classList.toggle('sel',pos===i);b.disabled=blocked;
+  b.lastChild.textContent=cfg.ch[i]<0?'미지정':chText(cfg.ch[i])
+ });
+ if(!testActive){
+  $('#testReadout').textContent=stopPending?'출력 중단 확인 중…':linked&&!modern?'이전 스케치에서는 ±3°만 사용할 수 있습니다.':'왕복 순서  ·  90° → '+(90+amp)+'° → '+(90-amp)+'° → 90° 후 출력 종료'
+ }
+}
+function clearTest(){
+ clearTimeout(testTimer);testActive=stopPending=false;testSide=null;
+}
+function startTest(i){
+ if(!linked||!$('#safe').checked||testActive||stopPending||pending||sending||(!modern&&i===3))return;
+ const amp=modern?testSpan:3;
+ const goal=[90-amp,90,90+amp][i];
+ testActive=true;testSide=i;setUSB();
+ $('#testReadout').textContent='보드 응답 대기 중…';
+ status(chText(testCh)+' · '+(i===3?'왕복 시험':goal+'° 시험'));
+ testTimer=setTimeout(()=>{if(testActive){disarm();status('시험 응답 지연 · 출력 중단 요청')}},4400);
+ write(i===3?'SWEEP '+testCh+' '+amp:'T '+testCh+' '+goal)
+}
+function assignChannel(i,c,advance){
+ if(testActive||stopPending||pending)return;
+ const previous=cfg.ch.indexOf(c);
+ if(c===cfg.ch[i])return;
+ if(c>=0&&previous>=0&&previous!==i){
+  if(!confirm(chText(c)+'은 '+jointText(previous)+'에 지정되어 있습니다. '+jointText(i)+'으로 옮기시겠습니까?')){mapping();return}
+ }else if(advance&&cfg.ch[i]>=0&&!confirm(jointText(i)+'의 '+chText(cfg.ch[i])+'을 '+chText(c)+'으로 바꾸시겠습니까?'))return;
+ latestEdit={ch:cfg.ch.slice(),selected:testCh};
+ if(c>=0&&previous>=0)cfg.ch[previous]=-1;
+ cfg.ch[i]=c;
+ let note=c===-1?jointText(i)+' 지정 해제':chText(c)+' → '+jointText(i)+' 지정 완료';
+ if(advance&&$('#autoNext').checked&&!configured()){
+  for(let n=1;n<=16;n++){
+   let next=(c+n)%16;
+   if(!cfg.ch.includes(next)){testCh=next;break}
+  }
+  note+=' · 다음 선택 '+chText(testCh)
+ }
+ $('#assignNote').textContent=note;
+ persist();mapping()
+}
+function mapping(){
+ let box=$('#mapping');box.innerHTML='<b>다리 · 관절</b><b>채널</b><b>반전</b><b>보정 (°)</b>';
+ for(let i=0;i<8;i++){
+ let l=document.createElement('span');l.textContent=jointText(i);let select=document.createElement('select');select.add(new Option('미지정',-1));
+ for(let c=0;c<16;c++)select.add(new Option(c,c));select.value=cfg.ch[i];
+ select.onchange=()=>assignChannel(i,+select.value,false);
+ let cb=document.createElement('input');cb.type='checkbox';cb.checked=cfg.sign[i]===-1;cb.onchange=()=>{cfg.sign[i]=cb.checked?-1:1;persist()};
+ let t=document.createElement('input');t.type='number';t.min=-15;t.max=15;t.value=cfg.trim[i];t.onchange=()=>{t.value=cfg.trim[i]=clamp(Math.round(+t.value),-15,15);persist()};
+ [select,cb,t].forEach((e,j)=>e.setAttribute('aria-label',l.textContent+' '+['채널','방향 반전','중립 보정'][j]));
+ box.append(l,select,cb,t)
+ }
+}
+function usbDialog(){
+ stopDrive();
+ if(sending||pending){disarm();play(false);return}
+ play(false);
+ dialog('Mega 2560 · PCA9685',`<div class="row topusb"><button id="connect" class="dark"></button><b id="status" class="grow" role="status">${linked?'보드 연결됨':'USB 대기 중'}</b><button id="stopTest">시험 중단</button><button id="bridge">${icon('download')} QuadLab.ino</button></div>
+ <section><div id="upgrade" class="flash" hidden>현재 보드는 60~120°로 제한됩니다. 발을 40°까지 들려면 연결을 해제한 뒤 위의 QuadLab.ino를 Mega 2560에 업로드하세요.</div>
+ <details id="usbInfo"><summary>처음 연결하기 · 스케치 업로드와 배선</summary>
+ <p>위의 QuadLab.ino를 내려받아 Arduino IDE에서 Mega 2560에 업로드한 뒤 시리얼 모니터를 닫고 포트를 선택하세요. 기본 주소는 0x40, SDA는 D20, SCL은 D21입니다. VCC는 보드 5V에 연결하고 서보용 V+에는 정격에 맞는 별도 전원을 연결하세요. GND는 공통으로 연결합니다.</p>
+ <p>서보 8개를 USB나 Mega 5V 핀으로 구동하지 마세요. <a target="_blank" rel="noopener" href="https://www.tinytronics.nl/product_files/006299_Data%20Sheet%20of%20TD-7120MG%20Digital%20Servo%20Motor.pdf">TD-7120MG 사양서</a> · <a target="_blank" rel="noopener" href="https://learn.adafruit.com/16-channel-pwm-servo-driver/hooking-it-up">PCA9685 배선</a></p></details>
+ <p class="warning">로봇을 받치고 중립과 ±5°부터 시험하세요. 30초간 조작하지 않으면 반복 재생 중에도 PWM이 꺼져 몸체가 내려앉을 수 있습니다. USB를 빼도 배터리 전원은 남습니다. 보관할 때는 주전원을 끄거나 배터리를 분리하세요.</p>
+ <label><input type="checkbox" id="safe">외부 전원, 지지대와 전원 차단 수단을 확인했습니다.</label></section>
+ <section><div class="spread"><h3>채널 시험</h3><span class="sub">숫자를 선택한 뒤 시험 버튼을 누르세요.</span></div>
+ <div id="channels" class="chans">${Array.from({length:16},(_,i)=>'<button><b>'+i+'</b><small>—</small></button>').join('')}</div>
+ <div id="testBench"><div class="spread wrap"><b id="chosen"></b><div class="choices" id="spans">${[5,10,20].map(v=>'<button>±'+v+'°</button>').join('')}</div></div>
+ <div class="try">${Array.from({length:4},(_,i)=>'<button class="'+(i===3?'primary':'')+'"><b></b><small></small></button>').join('')}</div>
+ <p id="testReadout" aria-live="polite"></p></div></section>
+ <section><div class="spread wrap"><div class="row"><h3>움직인 관절 지정</h3><b id="mapped"></b></div><label class="sub"><input id="autoNext" type="checkbox" checked>다음 빈 채널 선택</label></div>
+ <div id="jointKeys">${Array.from({length:8},(_,i)=>'<button title="'+jointText(i)+'"><b>'+names[i>>1]+' '+(i%2+1)+'축</b><small></small></button>').join('')}</div>
+ <div class="spread"><p id="assignNote" role="status">1축은 좌우, 2축은 상하입니다. 지정만으로는 움직이지 않습니다.</p><button id="quickUndo">지정 취소</button></div>
+ <details id="calib"><summary>채널 직접 지정 · 방향 반전 · 중립 보정</summary><div class="config" id="mapping"></div>
+ <p>1축은 +5° 시험에서 앞다리가 앞으로, 뒷다리가 뒤로 벌어지는지 확인하세요. 2축은 해당 채널을 선택하고 ±5°에서 ‘발 들기 방향’을 누르세요. 발이 안쪽으로 접히면 그 다리의 2축 반전 체크를 바꾸세요. 채널 시험은 중립 보정 전의 실제 명령 각도를 표시합니다.</p>
+ <p>받침대 위에서 트로트로 A를 길게 눌러 보세요. 중립에서 시작하면 왼쪽 앞발과 오른쪽 뒷발이 먼저 들립니다. 이때 바닥을 밀 오른쪽 앞발은 뒤로, 왼쪽 뒷발은 앞으로 움직여야 합니다. D는 반대입니다.</p></details>
+ <p class="tiny" id="liftInfo"></p>
+ <button id="arm" class="primary">중립에서 실물 제어 시작</button><p id="armHelp"></p>
+ <p class="tiny">새 스케치의 보행 범위는 50~130°, 수동 조작은 60~120°입니다. 처음에는 로봇을 받친 상태에서 관절과 배선이 걸리지 않는지 확인하세요. 관절 속도 제한에 따라 실제 보행 주기는 설정값보다 길어질 수 있습니다. 통신이 0.4초 끊기면 PWM이 꺼집니다.</p></section>`);
+ $('#modal').scrollTop=0;$('#bridge').onclick=()=>save('QuadLab.ino',driver+bridge);$('#safe').onchange=setUSB;$('#connect').onclick=connect;
+ $('#stopTest').onclick=disarm;
+ $$('#channels button').forEach((b,i)=>b.onclick=()=>{if(!testActive&&!stopPending){testCh=i;updatePanel()}});
+ $$('#spans button').forEach((b,i)=>b.onclick=()=>{testSpan=[5,10,20][i];updatePanel()});
+ $$('.try button').forEach((b,i)=>b.onclick=()=>startTest(i));
+ $$('#jointKeys button').forEach((b,i)=>b.onclick=()=>assignChannel(i,testCh,true));
+ $('#quickUndo').onclick=()=>{if(!latestEdit)return;cfg.ch=latestEdit.ch;testCh=latestEdit.selected;latestEdit=null;$('#assignNote').textContent='마지막 지정을 취소했습니다.';persist();mapping()};
+ mapping();setUSB();
+ $('#arm').onclick=()=>{if(!linked||!configured()||!$('#safe').checked||testActive||stopPending||pending)return;setTab(0);reset();pending=true;setUSB();write('ARM '+cfg.ch.join(' '));setTimeout(()=>{if(pending){disarm();status('보드 응답이 없습니다.')}},800)}
+}
+
+async function serviceUSB(){
+ if(!sending)return;
+ const now=performance.now();
+ if(now-lastAck>320){disarm();toast('보드 응답 지연 · 출력 중단');return}
+ if(live&&held.size&&playing)lastControl=now;
+ const left=Math.ceil((lastControl+idleMs-now)/1000);
+ if(left<=0){
+  disarm();toast('30초 미조작 · PWM 중단 요청 · 보관 시 배터리를 분리하세요.');return
+ }
+ const label=left<=10?'PWM 중단까지 '+left+'초':'실물 전송 중';
+ if($('#usbState').textContent!==label)$('#usbState').textContent=label;
+ if(busy)return;
+ const walking=gait!==2&&(live?forward!==0:dir<2);
+ if(playing&&now>=readyAt&&(walking||now>=settleUntil))advanceServos();
+ busy=true;
+ try{await write(packet())}finally{busy=false}
+}
+function initUSB(){
+ $('#control').addEventListener('input',touchControls);
+ $('#play').addEventListener('click',touchControls);
+ $('#speed').addEventListener('change',touchControls);
+ $('#modal').addEventListener('cancel',e=>{if(testActive||stopPending||pending){e.preventDefault();disarm()}});
+ $('#modal').addEventListener('keydown',e=>{if(e.code==='Escape'&&(testActive||pending)){e.preventDefault();disarm()}});
+ window.addEventListener('error',disarm);
+ window.addEventListener('unhandledrejection',disarm);
+ $('#usb').onclick=usbDialog;$('#x').onclick=()=>$('#modal').close();
+ $('#modal').onclose=()=>{if(testActive||pending)disarm()};
+ window.addEventListener('pagehide',disarm);document.addEventListener('visibilitychange',()=>{if(document.hidden){disarm();play(false)}});
+ setInterval(serviceUSB,50)
+}
+
+init();
+</script></body></html>
