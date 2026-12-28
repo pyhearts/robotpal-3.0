@@ -1,0 +1,65 @@
+{
+  "format": "QuadLab",
+  "version": 1,
+  "walk": {
+    "gait": 0,
+    "dir": 0,
+    "cycle": 1.8,
+    "stride": 30,
+    "lift": 40,
+    "speed": 1
+  },
+  "geometry": {
+    "w": 5,
+    "d": 5,
+    "h": 6,
+    "a": 9,
+    "b": 9,
+    "c": 7,
+    "bend": 120,
+    "height": 14,
+    "start": 65
+  },
+  "usb": {
+    "ch": [
+      5,
+      4,
+      1,
+      0,
+      7,
+      6,
+      3,
+      2
+    ],
+    "sign": [
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1
+    ],
+    "trim": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "liftVersion": 1
+  },
+  "view": {
+    "az": 0.39,
+    "el": 0.535,
+    "zoom": 1,
+    "showGrid": true,
+    "showTags": true,
+    "measure": false
+  },
+  "manual": null
+}

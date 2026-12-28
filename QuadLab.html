@@ -98,8 +98,16 @@ dialog{border:1px solid var(--line);border-radius:18px;padding:24px;width:min(68
  #modal #assignNote{min-height:0}
 }
 
+#modal:has(#settingsPanel){width:min(450px,94vw)}
+#settingsPanel{padding-bottom:0;gap:14px}
+#settingsPanel .row button{flex:1;min-height:42px}
+#settingsPanel .summary{background:#f2f6fc;padding:13px 15px;border-radius:10px;display:grid;gap:5px}
+#settingsPanel .summary b{overflow-wrap:anywhere}
+#fileMessage{overflow-wrap:anywhere;color:#a42d41}
+@media(max-width:430px){header #codeBtn,header #settings{font-size:0;gap:0;padding:0;width:34px}header #help{width:26px}}
+@media(max-width:350px){header{padding:0 5px;gap:3px}header #usb{padding:0 5px;gap:4px}#settingsPanel .row{display:grid}}
 </style></head><body>
-<header><div id="logo" class="row"><svg viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#295ef1"/><path d="M6 24l3-11 8-4 8 4 3 11M9 13l8 5 8-5m-8 5v7" stroke="white" stroke-width="2.5"/><g fill="white"><circle cx="6" cy="24" r="2.3"/><circle cx="28" cy="24" r="2.3"/><circle cx="17" cy="25" r="2.3"/></g></svg>QuadLab</div><div class="subtitle">4족 로봇 시뮬레이터</div><div class="grow"></div><span id="usbState"></span><button id="codeBtn" data-i="code">Arduino<span class="hidePhone"> 코드</span></button><button id="usb" class="dark" data-i="usb">USB 연결</button><button class="icon bare" data-i="help" id="help" title="사용 안내"></button></header>
+<header><div id="logo" class="row"><svg viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#295ef1"/><path d="M6 24l3-11 8-4 8 4 3 11M9 13l8 5 8-5m-8 5v7" stroke="white" stroke-width="2.5"/><g fill="white"><circle cx="6" cy="24" r="2.3"/><circle cx="28" cy="24" r="2.3"/><circle cx="17" cy="25" r="2.3"/></g></svg>QuadLab</div><div class="subtitle">4족 로봇 시뮬레이터</div><div class="grow"></div><span id="usbState"></span><button id="settings" title="설정 파일 · JSON 저장 및 불러오기" aria-label="설정 파일" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h5m4 0h9"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg><span class="hidePhone">설정 파일</span></button><button id="codeBtn" data-i="code" title="Arduino 코드">Arduino<span class="hidePhone"> 코드</span></button><button id="usb" class="dark" data-i="usb">USB 연결</button><button class="icon bare" data-i="help" id="help" title="사용 안내"></button></header>
 <main><div id="view"><canvas id="scene" aria-label="드래그하여 회전할 수 있는 4족 로봇 3D 모델"></canvas>
 <div class="float top"><div class="glass group" id="cams"><button data-i="box" class="sel">3D</button><button>상단</button><button>정면</button><button>측면</button></div>
 <div class="glass group"><button id="labels" class="icon sel" title="다리 이름" data-i="tag"></button><button id="ruler" class="icon" title="치수 표시" data-i="ruler"></button><button id="grid" class="icon sel" data-i="grid" title="바닥 격자"></button><button id="fit" class="icon" data-i="fit" title="시점 초기화"></button></div></div>
@@ -353,7 +361,8 @@ function render(){
 }
 function choose(id,i){$$(id+' button').forEach((e,j)=>e.classList.toggle('sel',j===i))}
 function options(id,f){$$(id+' button').forEach((e,i)=>e.onclick=()=>{choose(id,i);f(i);dirty=true})}
-function camera(i){[az,el]=[[.39,.535],[0,Math.PI/2],[0,0],[Math.PI/2,0]][i];heading=0;zoom=1;dirty=true;choose('#cams',i)}
+const cameraViews=[[.39,.535],[0,Math.PI/2],[0,0],[Math.PI/2,0]];
+function camera(i){[az,el]=cameraViews[i];heading=0;zoom=1;dirty=true;choose('#cams',i)}
 options('#cams',camera);
 $('#fit').onclick=()=>camera(0);
 function scaleBy(x){zoom=clamp(zoom*x,.45,3);dirty=true}
@@ -769,9 +778,16 @@ function update(){
  tags.forEach((_,i)=>{let cells=$('#joints').rows[i].cells,air=feet[i]>ground+.03;
  cells[1].textContent=Math.round(angles[i*2])+'°';cells[2].textContent=Math.round(angles[i*2+1])+'°';let s=cells[3].firstChild;s.classList.toggle('air',air);s.textContent=air?'들림':'접지'})
 }
+const gaitNames=['트로트','크롤','제자리'];
+function setGait(i){
+ gait=i;choose('#gaits',i);
+ $('#gaitDesc').textContent=['대각선 두 다리 교대','한 번에 한 다리','제자리 발 들기'][i];
+ $('#stride').disabled=i===2
+}
 function init(){
  $('#joints').innerHTML=tags.map((t,i)=>'<tr><td><span class="legtag">'+t+'</span> '+names[i]+'</td><td></td><td></td><td><span class="status"></span></td></tr>').join('');
- options('#gaits',i=>{gait=i;$('#gaitDesc').textContent=['대각선 두 다리 교대','한 번에 한 다리','제자리 발 들기'][i];$('#stride').disabled=i===2;reset()});
+ $$('#gaits button').forEach((button,i)=>button.onclick=()=>{setGait(i);reset()});
+ $('#settings').onclick=settingsDialog;
  initDrive();
  $$('nav button').forEach((e,i)=>e.onclick=()=>setTab(i));
  for(let [id,label,min,max,step,unit] of [['cycle','보행 주기',.8,4,.1,' 초'],['stride','좌우 회전각',1,30,1,'°'],['lift','다리 들기',1,45,1,'°']])range($('#walkParams'),id,label,params[id],min,max,step,unit,n=>{if(id==='cycle')time*=n/params.cycle;params[id]=n;if(time&&!motion&&!sending)angles=poseAt(time)});
@@ -922,7 +938,7 @@ function tickCode(dt){
  }
  }catch(e){reset();log(e.message)}
 }
-function save(name,data){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+function save(name,data,type='text/plain'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:type+';charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
 function standalone(src){
  parseSketch(src);
  let code=src.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g,' ').replace(/\bsetup\s*\(/g,'userSetup(').replace(/\bloop\s*\(/g,'userLoop(').replace(/\bdelay\s*\(/g,'waitRobot(').replace(/\b(for|while)\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*\{/g,'$1 ($2) { if (!running) return; serviceRobot();');
@@ -945,12 +961,17 @@ function initCode(){
 
 const driver="// QuadLab | Mega 2560 + PCA9685 | TD-7120MG | 115200 baud\n// Secure the body. Power servos separately, with a common ground.\n// PWM OFF is not a power disconnect. Keep a physical cutoff within reach.\n#include <Wire.h>\n#include <avr/sleep.h>\nconst uint8_t PCA = 0x40;\nbool healthy = false;\nbool sleeping = false;\nbool regWrite(uint8_t r, uint8_t v) {\n  Wire.beginTransmission(PCA);\n  Wire.write(r);\n  Wire.write(v);\n  return Wire.endTransmission() == 0;\n}\nvoid off() {\n  // Clear every channel before stopping the oscillator. V+ remains live.\n  if (!regWrite(0xFD, 0x10) || !regWrite(0x00, 0x30)) {\n    healthy = false;\n    return;\n  }\n  sleeping = true;\n}\nvoid initBoard() {\n  Serial.begin(115200);\n  Wire.begin();\n  Wire.setWireTimeout(5000, true);\n  healthy = regWrite(0xFD,0x10) && regWrite(0x00,0x30) &&\n            regWrite(0xFE,121) && regWrite(0x01,0x04) && regWrite(0x00,0x20);\n  delay(1);\n  off();\n}\nbool pulse(uint8_t ch, int angle) {\n  if(!healthy || ch>15 || angle<0 || angle>180) return false;\n  if(sleeping) {\n    if(!regWrite(0x00,0x20)) {\n      healthy=false;\n      off();\n      return false;\n    }\n    delay(1); // oscillator startup, 500 us maximum\n    sleeping=false;\n  }\n  const long us = 500 + (2000L * angle + 90) / 180;\n  const int ticks = (us * 4096L + 10000) / 20000;\n  Wire.beginTransmission(PCA);\n  Wire.write(0x06+4*ch);\n  Wire.write(0);\n  Wire.write(0);\n  Wire.write(ticks & 255);\n  Wire.write(ticks >> 8);\n  if(Wire.endTransmission()!=0) {\n    healthy=false;\n    off();\n    Serial.println(F(\"ERR I2C\"));\n    return false;\n  }\n  return true;\n}\n",bridge="// USB bridge. P (pose) and G (gait) carry 16 absolute angles, -1 = unused.\n// A channel mask is fixed when armed. No automatic restart.\nchar buf[104];\nuint8_t used=0;\nbool overflowed=false, armed=false, testing=false;\nunsigned long lastFrame=0,lastTick=0,lastChange=0;\nconst unsigned long IDLE_MS=35000UL;\nint target[16], current[16];\nuint16_t mask=0;\n// T ch angle: neutral, one excursion, neutral, off.\n// SWEEP ch amplitude: one positive and one negative excursion.\n// The board finishes each test locally. STOP remains available at every tick.\nint testChannel=0, testAngle=90, testGoal=90, testAlternate=90;\nunsigned long phaseStart=0;\nuint8_t phase=0;\nvoid haltPWM() {\n  armed=testing=false;\n  off();\n  Serial.println(healthy ? F(\"OFF\") : F(\"ERR I2C\"));\n}\nbool integerToken(int &out) {\n  char *t=strtok(NULL,\" \");\n  if(!t || strlen(t)>4) return false;\n  char *end;\n  long n=strtol(t,&end,10);\n  if(*end || end==t || n<-1 || n>9999) return false;\n  out=n;\n  return true;\n}\nvoid runTest() {\n  const unsigned long now=millis();\n  if(now-lastFrame>=3600 || (testGoal==90 && phase==0 && now-lastFrame>=900)) {\n    haltPWM();\n    return;\n  }\n  if(now-lastTick<20) return;\n  lastTick=now;\n  if(phase==0) {\n    if(testGoal==90 || now-phaseStart<160) return;\n    phase=1;\n  }\n  if(phase==2) {\n    if(now-phaseStart<500) return;\n    testGoal=testAlternate;\n    testAlternate=90;\n    phase=1;\n  }\n  if(phase==3) {\n    if(now-phaseStart>=180) haltPWM();\n    return;\n  }\n  testAngle+=(testAngle<testGoal ? 1 : -1);\n  if(!pulse(testChannel,testAngle)) { haltPWM(); return; }\n  if(testAngle==testGoal) {\n    phaseStart=now;\n    phase=testAngle==90 ? 3 : 2;\n    if(phase==3) Serial.println(F(\"CENTER\"));\n    else Serial.println(testAngle>90 ? F(\"HIGH\") : F(\"LOW\"));\n  }\n}\nvoid command() {\n  if(!strcmp(buf,\"STOP\")) { haltPWM(); return; }\n  if(!strcmp(buf,\"Q?\")) { Serial.println(healthy ? F(\"QUADLAB4\") : F(\"ERR I2C\")); return; }\n  if(!healthy) { haltPWM(); return; }\n  char *cmd=strtok(buf,\" \");\n  int a,b;\n  if(!cmd) return;\n  const bool both=!strcmp(cmd,\"SWEEP\");\n  if(testing) { haltPWM(); return; }\n  if((!strcmp(cmd,\"T\") || both) && !armed && integerToken(a) && integerToken(b) &&\n     !strtok(NULL,\" \") && a>=0 && a<16) {\n    int delta=both ? b : b-90;\n    int span=delta<0 ? -delta : delta;\n    if((both && delta<=0) || !(span==0 || span==3 || span==5 || span==10 || span==20)) {\n      haltPWM(); return;\n    }\n    off();\n    if(!healthy || !pulse(a,90)) { haltPWM(); return; }\n    testChannel=a;\n    testAngle=90;\n    testGoal=90+delta;\n    testAlternate=both ? 90-delta : 90;\n    phase=0;\n    testing=true;\n    phaseStart=lastTick=lastFrame=millis();\n    Serial.println(F(\"TEST\"));\n    return;\n  }\n  if(!strcmp(cmd,\"ARM\") && !armed) {\n    off();\n    mask=0;\n    for(int i=0;i<8;i++) {\n      if(!integerToken(a)||a<0||a>15||(mask&(1U<<a))) { haltPWM(); return; }\n      mask|=1U<<a;\n      current[a]=target[a]=90;\n    }\n    if(strtok(NULL,\" \") || !healthy) { haltPWM(); return; }\n    testing=false;\n    armed=true;\n    lastChange=lastFrame=millis();\n    Serial.println(F(\"ARMED\"));\n    return;\n  }\n  const bool gaitPacket=!strcmp(cmd,\"G\");\n  if((gaitPacket || !strcmp(cmd,\"P\")) && armed) {\n    const int span=gaitPacket ? 40 : 30;\n    bool changed=false;\n    for(int i=0;i<16;i++) {\n      if(!integerToken(a)||((mask&(1U<<i)) ? (a<90-span||a>90+span) : a!=-1)) { haltPWM(); return; }\n      if((mask&(1U<<i)) && target[i]!=a) changed=true;\n      target[i]=a;\n    }\n    if(strtok(NULL,\" \")) { haltPWM(); return; }\n    lastFrame=millis();\n    if(changed) lastChange=lastFrame;\n    Serial.println(F(\"OK\"));\n    return;\n  }\n  haltPWM();\n}\nvoid setup() {\n  initBoard();\n  set_sleep_mode(SLEEP_MODE_IDLE); // retain the UART and timer interrupts\n}\nvoid loop() {\n  if(testing) runTest();\n  if(armed && (millis()-lastFrame>=400 || millis()-lastChange>=IDLE_MS)) haltPWM();\n  if(!healthy && millis()-lastTick>=100) { lastTick=millis(); off(); }\n  if(armed && millis()-lastTick>=20) {\n    lastTick=millis();\n    for(int i=0;i<16;i++) if(mask&(1U<<i)) {\n      current[i]+=constrain(target[i]-current[i],-2,2);\n      if(!pulse(i,current[i])) { haltPWM(); break; }\n    }\n  }\n  if(Serial.available()) {\n    char c=Serial.read();\n    if(c=='\\n') {\n      buf[used]=0;\n      if(!overflowed) command(); else haltPWM();\n      used=0;\n      overflowed=false;\n    } else if(c!='\\r') {\n      if(used<sizeof(buf)-1 && c>=32 && c<127) buf[used++]=c;\n      else overflowed=true;\n    }\n  } else if(!armed && !testing && healthy && sleeping) {\n    sleep_mode();\n  }\n}\n",standaloneBase="// Standalone: 115200 baud, newline. RUN to start, STOP to turn off.\n// Upload the USB bridge again for web control. Use only with verified linkage.\nconst byte FL=0,FR=1,RL=2,RR=3;\nconst byte chan[8]={CHANNELS};\nconst int8_t direction[8]={DIRECTIONS};\nconst int8_t trim[8]={TRIMS};\nbool running=false;\nint desired[8],actual[8];\nunsigned long tick=0;\nvoid stopOutput(){\n  running=false;\n  off();\n}\nvoid joint(int leg,int axis,float angle){\n  if(!running || leg<0 || leg>3 || axis<1 || axis>2 || !(angle>=0 && angle<=180)) { stopOutput(); return; }\n  int i=2*leg+axis-1;\n  int value=90+trim[i]+direction[i]*(int(round(angle))-90);\n  desired[i]=constrain(value,60,120);\n}\nvoid home(){for(int i=0;i<4;i++){joint(i,1,90);joint(i,2,90);}}\nvoid serviceRobot(){\n  if(Serial.available()){stopOutput();return;}\n  if(running && millis()-tick>=20){\n    tick=millis();\n    for(int i=0;i<8;i++){\n      actual[i]+=constrain(desired[i]-actual[i],-2,2);\n      if(!pulse(chan[i],actual[i])) {stopOutput();return;}\n    }\n  }\n}\nvoid waitRobot(long duration){\n  unsigned long t0=millis();\n  while(running && duration>0 && millis()-t0<(unsigned long)duration){\n    serviceRobot();\n    delay(1);\n  }\n}\nvoid userSetup();\nvoid userLoop();\nvoid setup(){\n  initBoard();\n  Serial.setTimeout(200);\n  Serial.println(healthy ? F(\"Ready: RUN + newline\") : F(\"I2C ERROR\"));\n}\nvoid loop(){\n  if(!healthy){off();delay(100);return;}\n  if(!running){\n    if(Serial.available()){\n      String cmd=Serial.readStringUntil('\\n');\n      cmd.trim();\n      if(cmd==\"RUN\"){\n        running=true;\n        for(int i=0;i<8;i++)actual[i]=90;\n        home();\n        waitRobot(500);\n        if(running)userSetup();\n      }\n    }\n    return;\n  }\n  serviceRobot();\n  if(running)userLoop();\n  if(!running)Serial.println(F(\"OFF\"));\n}\n// Editable robot routine\n\n";
 // Logical +lift is outward. This robot's four outer servos use the opposite polarity.
+function validCalibration(c){
+ if(!c||!['ch','sign','trim'].every((k,i)=>Array.isArray(c[k])&&c[k].length===8&&
+    c[k].every(n=>Number.isInteger(n)&&[n>=-1&&n<16,Math.abs(n)===1,Math.abs(n)<=15][i])))return false;
+ const assigned=c.ch.filter(ch=>ch>=0);
+ return new Set(assigned).size===assigned.length
+}
 function loadCalibration(){
  const defaults={ch:Array(8).fill(-1),sign:[1,-1,1,-1,1,-1,1,-1],trim:Array(8).fill(0),liftVersion:1};
  let c;
  try{c=JSON.parse(localStorage.getItem('quadlab1'))}catch{return defaults}
- if(!c||!['ch','sign','trim'].every((k,i)=>Array.isArray(c[k])&&c[k].length===8&&
-    c[k].every(n=>Number.isInteger(n)&&[n>=-1&&n<16,Math.abs(n)===1,Math.abs(n)<=15][i])))return defaults;
+ if(!validCalibration(c))return defaults;
  // Correct old profiles once, by joint index, regardless of the PCA9685 channel order.
  if(c.liftVersion==null){
   for(let j=1;j<8;j+=2)c.sign[j]*=-1;
@@ -1042,7 +1063,115 @@ function packet(){
  cfg.ch.forEach((c,i)=>a[c]=clamp(90+cfg.trim[i]+cfg.sign[i]*(Math.round(angles[i])-90),90-span,90+span));
  return (wide?'G ':'P ')+a.join(' ')
 }
-function persist(){try{localStorage.setItem('quadlab1',JSON.stringify(cfg))}catch{status('이 브라우저는 설정 저장을 허용하지 않습니다.')}setUSB()}
+function persist(){
+ let saved=true;
+ try{localStorage.setItem('quadlab1',JSON.stringify(cfg))}catch{saved=false;status('이 브라우저는 설정 저장을 허용하지 않습니다.')}
+ setUSB();return saved
+}
+function settingsSnapshot(){
+ return {
+  format:'QuadLab',version:1,
+  walk:{gait,dir,...params,speed:Number($('#speed').value)},
+  geometry:{...geo},
+  usb:{ch:cfg.ch.slice(),sign:cfg.sign.slice(),trim:cfg.trim.slice(),liftVersion:1},
+  view:{az,el,zoom,showGrid,showTags,measure},
+  manual:mode===1?{leg:sel,angles:manual.slice()}:null
+ }
+}
+function speedOption(speed){return [...$('#speed').options].find(o=>Number(o.value)===speed)}
+function validateSettings(data){
+ if(data?.format!=='QuadLab'||data.version!==1)throw Error('지원하는 QuadLab 설정 파일이 아닙니다.');
+ const {walk:w,geometry:g,usb,view:v,manual:m}=data;
+ const within=(n,min,max)=>Number.isFinite(n)&&n>=min&&n<=max;
+ const index=(n,max)=>Number.isInteger(n)&&within(n,0,max);
+ if(!w||!index(w.gait,2)||!index(w.dir,3)||!speedOption(w.speed))throw Error('보행 방식, 방향 또는 재생 속도를 확인해 주세요.');
+ for(const k of Object.keys(params)){
+  const r=by(k);
+  if(!within(w[k],+r.min,+r.max))throw Error('보행 설정이 허용 범위를 벗어났습니다.');
+  const steps=(w[k]-Number(r.min))/Number(r.step);
+  if(Math.abs(steps-Math.round(steps))>1e-8)throw Error('보행 설정의 조절 단위를 확인해 주세요.');
+ }
+ const dims=$$('#dims input');
+ if(!g||!Object.keys(geo).every((k,i)=>within(g[k],+dims[i].min,+dims[i].max))||
+    g.height+1e-8<Math.max(g.c+5.8,g.h+1.5))throw Error('기체 치수와 전체 높이를 확인해 주세요.');
+ if(!validCalibration(usb)||usb.liftVersion!==1)throw Error('USB 채널이 중복되었거나 관절 보정값이 올바르지 않습니다.');
+ if(!v||!Number.isFinite(v.az)||!within(v.el,0,Math.PI/2)||!within(v.zoom,.45,3)||
+    ![v.showGrid,v.showTags,v.measure].every(b=>typeof b==='boolean'))throw Error('화면 설정이 올바르지 않습니다.');
+ if(m!==null&&(!m||!index(m.leg,3)||!Array.isArray(m.angles)||m.angles.length!==8||
+    !m.angles.every(n=>within(n,0,180))))throw Error('관절 각도가 올바르지 않습니다.');
+ return data
+}
+function applySettings({walk,geometry,usb,view,manual:pose}){
+ if(!$('#editor').hidden)$('#closeCode').click();
+ reset();setTab(pose?1:0);
+ setGait(walk.gait);dir=walk.dir;drawDrive();
+ for(const k of Object.keys(params)){
+  const r=by(k);r.value=params[k]=walk[k];r.update()
+ }
+ $('#speed').value=speedOption(walk.speed).value;
+ const dims=$$('#dims input');
+ Object.keys(geo).forEach((k,i)=>dims[i].value=geo[k]=geometry[k]);
+ if(pose){manual=pose.angles.slice();angles=manual.slice();pickLeg(pose.leg)}
+ ({az,el,zoom,showGrid,showTags,measure}=view);
+ choose('#cams',cameraViews.findIndex(([a,b])=>a===az&&b===el));
+ for(const [id,on] of [['grid',showGrid],['labels',showTags],['ruler',measure]])by(id).classList.toggle('sel',on);
+ cfg={ch:usb.ch.slice(),sign:usb.sign.slice(),trim:usb.trim.slice(),liftVersion:1};
+ latestEdit=null;testCh=0;testSpan=5;dirty=true;
+ const saved=persist();
+ $('#modal').close();
+ toast(saved?'설정을 적용했습니다.':'설정을 적용했지만 USB 보정값을 브라우저에 저장하지 못했습니다.')
+}
+function settingsDialog(){
+ const outputActive=()=>sending||pending||testActive||stopPending;
+ if(outputActive()){toast('실물 출력을 중단한 뒤 설정 파일을 열어 주세요.');return}
+ if(live||held.size)stopDrive();
+ play(false);
+ dialog('설정 파일',`<section id="settingsPanel">
+  <p>보행, 기체 치수, 화면, USB 채널과 관절 보정값을 저장합니다. 관절 조정 탭에서는 현재 자세도 포함됩니다.</p>
+  <div class="row"><button id="saveSettings" title="현재 설정을 JSON 파일로 저장">${icon('download')} JSON 저장</button>
+  <button id="loadSettings">JSON 불러오기</button></div>
+  <input id="settingsFile" type="file" accept=".json,application/json" hidden>
+  <div class="summary" aria-live="polite"><b id="profileName"></b><p id="profileInfo"></p></div>
+  <p id="fileMessage" role="alert" hidden></p>
+  <p id="replaceNote" hidden>적용하면 기존 설정과 USB 보정값이 교체됩니다. 실물 제어는 자동으로 시작되지 않습니다.</p>
+  <button id="applySettings" class="primary" hidden>설정 적용</button>
+ </section>`);
+ const input=$('#settingsFile'),load=$('#loadSettings'),apply=$('#applySettings'),message=$('#fileMessage');
+ const current=settingsSnapshot();
+ let selected=null;
+ function preview(name,profile){
+  const {walk:w,usb,manual:pose}=profile;
+  $('#profileName').textContent=name;
+  const walk=w.gait===2?gaitNames[w.gait]:gaitNames[w.gait]+' '+driveNames[w.dir]+' · 회전각 '+w.stride+'°';
+  $('#profileInfo').textContent=walk+' · '+w.cycle+'초 · 들기 '+w.lift+'° · USB '+usb.ch.filter(c=>c>=0).length+'/8'+(pose?' · 수동 자세 포함':'');
+  $('#saveSettings').classList.toggle('primary',!selected);
+  apply.hidden=$('#replaceNote').hidden=!selected;
+  message.hidden=true
+ }
+ preview('현재 설정',current);
+ $('#saveSettings').onclick=()=>save('QuadLab-settings.json',JSON.stringify(current,null,2)+'\n','application/json');
+ load.onclick=()=>input.click();
+ input.onchange=async()=>{
+  const file=input.files[0];if(!file)return;
+  input.value='';selected=null;load.disabled=true;
+  preview('현재 설정',current);
+  try{
+   if(file.size>65536)throw Error('64 KB 이하의 설정 파일을 선택해 주세요.');
+   const text=await file.text();
+   if(!input.isConnected||!$('#modal').open)return;
+   selected=validateSettings(JSON.parse(text));
+   preview(file.name,selected)
+  }catch(e){
+   message.textContent=e instanceof SyntaxError?'JSON 형식을 확인해 주세요.':e instanceof TypeError||e instanceof DOMException?'설정 파일을 읽을 수 없습니다.':e.message;
+   message.hidden=false
+  }finally{load.disabled=false}
+ };
+ apply.onclick=()=>{
+  if(!selected)return;
+  if(outputActive()){message.textContent='실물 출력을 먼저 중단해 주세요.';message.hidden=false;return}
+  applySettings(selected)
+ }
+}
 let testSpan=5,modern=false,testSide=null,testTimer,latestEdit=null,stopPending=false;
 const jointText=i=>tags[i>>1]+' · '+(i%2+1)+'축', chText=n=>'CH '+String(n).padStart(2,'0');
 function updatePanel(){
